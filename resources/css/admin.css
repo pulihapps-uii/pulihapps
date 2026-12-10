@@ -1,0 +1,1336 @@
+/* ==========================================================================
+   PULIH v2.0 — Stylesheet Workstation Administrasi Faskes
+   Mode        : Operate (Padat, Terstruktur, Skala rem Tetap, Kontras Tinggi)
+   Palet       : Deep Faskes Navy (#072030), Ocean Blue (#0077B6), Surface (#F3F8FC)
+   Tipografi   : Atkinson Hyperlegible
+   ========================================================================== */
+
+:root {
+  /* Palet Operasional Admin */
+  --ocean:              #0077B6;
+  --ocean-deep:         #025482;
+  --navy-rail:          #072030;
+  --navy-rail-soft:     #0E3147;
+  --navy-rail-line:     #19445F;
+
+  --bg-canvas:          #F2F7FB;
+  --bg-panel:           #FFFFFF;
+  --bg-muted:           #E6F1F8;
+  --line-border:        #C5DDEC;
+  --line-subtle:        #DFEEF7;
+
+  --ink:                #0B2538;
+  --ink-muted:          #38566B;
+  --ink-placeholder:    #58758A;
+
+  /* Warna Status Semantik */
+  --ok-bg:              #DCF4E5;
+  --ok-border:          #A6DFBC;
+  --ok-ink:             #125B31;
+
+  --sched-bg:           #DCEEF9;
+  --sched-ink:          #024C75;
+
+  --fail-bg:            #FDE8E8;
+  --fail-border:        #E8A8A8;
+  --fail-ink:           #881B1B;
+
+  --warn-bg:            #FFF4D6;
+  --warn-border:        #ECCB78;
+  --warn-ink:           #5A3C00;
+
+  --focus-ring:         #E59A00;
+
+  /* Skala Tipografi Tetap (Workstation 15px–16px) */
+  --font-sans:          "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ts-xs:              0.8125rem; /* 13px */
+  --ts-sm:              0.9375rem; /* 15px */
+  --ts-base:            1rem;      /* 16px */
+  --ts-md:              1.125rem;  /* 18px */
+  --ts-lg:              1.375rem;  /* 22px */
+  --ts-xl:              1.6875rem; /* 27px */
+  --ts-kpi:             1.875rem;  /* 30px */
+
+  --radius-sm:          8px;
+  --radius-md:          12px;
+  --radius-lg:          16px;
+  --shadow-panel:       0 1px 3px rgba(7, 32, 48, 0.05), 0 8px 22px rgba(7, 32, 48, 0.05);
+  --ease-out:           cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Reset & Permukaan Browser ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  accent-color: var(--ocean);
+  caret-color: var(--ocean);
+  scrollbar-color: #7BB5D8 #E1EEF7;
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-track {
+  background: #E1EEF7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #7BB5D8;
+  border-radius: 999px;
+  border: 2px solid #E1EEF7;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ocean);
+}
+
+::selection {
+  background: var(--ocean);
+  color: #FFFFFF;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  font-family: var(--font-sans);
+  font-size: var(--ts-sm);
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--bg-canvas);
+}
+
+h1, h2, h3, p, ul, ol, dl, dd, fieldset {
+  margin: 0;
+}
+
+ul, ol {
+  padding: 0;
+  list-style: none;
+}
+
+svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+a {
+  color: var(--ocean-deep);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 200;
+  padding: 0.65rem 1rem;
+  background: var(--navy-rail);
+  color: #FFFFFF;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* ==========================================================================
+   1. HALAMAN LOGIN ADMIN (Split Workstation Google OAuth — Berbeda dari Pasien)
+   ========================================================================== */
+.auth-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.auth-aside {
+  background-color: var(--navy-rail);
+  background-image: radial-gradient(120% 90% at 0% 0%, #025482 0%, #072030 65%);
+  color: #FFFFFF;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.auth-brand__mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background-color: var(--ocean);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+}
+
+.auth-brand__name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.auth-brand__unit {
+  font-size: var(--ts-xs);
+  color: #B4D7EC;
+}
+
+.auth-aside__main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 48ch;
+}
+
+.auth-aside__title {
+  font-size: var(--ts-xl);
+  font-weight: 700;
+  line-height: 1.22;
+  color: #FFFFFF;
+  text-wrap: balance;
+}
+
+.auth-aside__desc {
+  font-size: var(--ts-base);
+  color: #CBE4F5;
+  line-height: 1.6;
+}
+
+.policy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.policy-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(180, 215, 236, 0.18);
+  font-size: var(--ts-sm);
+  color: #E3F2FC;
+}
+
+.policy-list__item svg {
+  width: 20px;
+  height: 20px;
+  color: #6CC6F5;
+  margin-top: 0.15rem;
+}
+
+.auth-aside__foot {
+  font-size: var(--ts-xs);
+  color: #93BDD8;
+  border-top: 1px solid rgba(180, 215, 236, 0.16);
+  padding-top: 1rem;
+}
+
+.auth-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  background-color: var(--bg-canvas);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 490px;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--line-border);
+  border-radius: var(--radius-lg);
+  padding: 2rem 1.5rem;
+  box-shadow: var(--shadow-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.auth-card__title {
+  font-size: var(--ts-lg);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.auth-card__desc {
+  font-size: var(--ts-sm);
+  color: var(--ink-muted);
+  margin-top: 0.35rem;
+}
+
+/* Tombol Resmi Sign in with Google */
+.btn-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--line-border);
+  background-color: #FFFFFF;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--ts-base);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(7, 32, 48, 0.06);
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.btn-google:hover {
+  background-color: var(--bg-muted);
+  border-color: var(--ocean);
+}
+
+.btn-google:active {
+  transform: translateY(1px);
+}
+
+.btn-google svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Pemilih Akun Google OAuth */
+.oauth-chooser {
+  border: 1px solid var(--line-border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-canvas);
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.oauth-chooser__title {
+  font-size: var(--ts-sm);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.oauth-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.oauth-account-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-border);
+  background-color: #FFFFFF;
+  color: var(--ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+
+.oauth-account-btn:hover {
+  border-color: var(--ocean);
+  background-color: var(--bg-muted);
+}
+
+.oauth-account-btn__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.oauth-account-btn__name {
+  font-size: var(--ts-sm);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.oauth-account-btn__email {
+  font-size: var(--ts-xs);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.oauth-custom {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.oauth-custom__label {
+  font-size: var(--ts-xs);
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.oauth-custom__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.oauth-custom__row .form-input {
+  flex: 1 1 210px;
+}
+
+.domain-rules {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-muted);
+  font-size: var(--ts-xs);
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.domain-rules strong {
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   2. SHELL WORKSTATION ADMIN (Sidebar + Topbar + Main Canvas)
+   ========================================================================== */
+.admin-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar {
+  background-color: var(--navy-rail);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--navy-rail-line);
+}
+
+.sidebar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  color: #FFFFFF;
+}
+
+.sidebar__mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background-color: var(--ocean);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar__brand-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+}
+
+.sidebar__brand-sub {
+  font-size: 0.75rem;
+  color: #9DC4DF;
+}
+
+.sidebar__nav {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.35rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--navy-rail-line);
+}
+
+.nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  white-space: nowrap;
+  min-height: 42px;
+  padding: 0.5rem 0.85rem;
+  border-radius: var(--radius-sm);
+  color: #C7E0F2;
+  font-size: var(--ts-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+
+.nav-item svg {
+  width: 19px;
+  height: 19px;
+}
+
+.nav-item:hover {
+  background-color: var(--navy-rail-soft);
+  color: #FFFFFF;
+}
+
+.nav-item.is-active,
+.nav-item[aria-current="page"] {
+  background-color: var(--ocean);
+  color: #FFFFFF;
+}
+
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding-inline: 0.45rem;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.nav-badge--alert {
+  background-color: #FDE8E8;
+  color: #881B1B;
+}
+
+.sidebar__footer {
+  display: none;
+}
+
+/* Area Kerja Kanan */
+.workspace {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.workspace-topbar {
+  background-color: var(--bg-panel);
+  border-bottom: 1px solid var(--line-border);
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.workspace-topbar__meta {
+  font-size: var(--ts-xs);
+  color: var(--ink-muted);
+}
+
+.workspace-topbar__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.admin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.3rem 0.7rem 0.3rem 0.35rem;
+  border-radius: 999px;
+  background-color: var(--bg-muted);
+  border: 1px solid var(--line-border);
+}
+
+.admin-chip__avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--ocean-deep);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-chip__email {
+  font-size: var(--ts-xs);
+  font-weight: 700;
+  color: var(--ink);
+  max-width: 230px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-body {
+  flex: 1;
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 1.5rem 1.25rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ---------- Header Halaman & Tombol ---------- */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page-header__title {
+  font-size: var(--ts-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.page-header__desc {
+  font-size: var(--ts-sm);
+  color: var(--ink-muted);
+  margin-top: 0.3rem;
+  max-width: 68ch;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  font-family: inherit;
+  font-size: var(--ts-sm);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn--sm {
+  min-height: 34px;
+  padding: 0.32rem 0.7rem;
+  font-size: var(--ts-xs);
+}
+
+.btn--primary {
+  background-color: var(--ocean);
+  color: #FFFFFF;
+}
+
+.btn--primary:hover {
+  background-color: var(--ocean-deep);
+  color: #FFFFFF;
+}
+
+.btn--outline {
+  background-color: #FFFFFF;
+  border-color: var(--line-border);
+  color: var(--ocean-deep);
+}
+
+.btn--outline:hover {
+  background-color: var(--bg-muted);
+  border-color: var(--ocean);
+  color: var(--ink);
+}
+
+.btn--success-soft {
+  background-color: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--ok-ink);
+}
+
+.btn--success-soft:hover {
+  background-color: #C7ECD6;
+}
+
+.btn--ghost {
+  background-color: transparent;
+  color: var(--ink-muted);
+}
+
+.btn--ghost:hover {
+  background-color: var(--bg-muted);
+  color: var(--ink);
+}
+
+.link-subtle {
+  font-size: var(--ts-xs);
+  font-weight: 700;
+  color: var(--ocean-deep);
+}
+
+/* ---------- Ringkasan Operasional Strip (Dashboard) ---------- */
+.summary-strip {
+  display: grid;
+  grid-template-columns: 1fr;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--line-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+
+.summary-cell {
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.summary-cell + .summary-cell {
+  border-top: 1px solid var(--line-subtle);
+}
+
+.summary-cell__label {
+  font-size: var(--ts-xs);
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.summary-cell__value {
+  font-size: var(--ts-kpi);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.summary-cell__sub {
+  font-size: var(--ts-xs);
+  color: var(--ink-muted);
+}
+
+/* ---------- Panel, Kartu Kerja & Callout ---------- */
+.panel {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--line-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+
+.panel__head {
+  padding: 1.1rem 1.25rem;
+  border-bottom: 1px solid var(--line-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.panel__title {
+  font-size: var(--ts-md);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.panel__sub {
+  font-size: var(--ts-xs);
+  color: var(--ink-muted);
+  margin-top: 0.15rem;
+}
+
+.panel__body {
+  padding: 1.25rem;
+}
+
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md);
+  font-size: var(--ts-sm);
+}
+
+.callout svg {
+  width: 22px;
+  height: 22px;
+  margin-top: 0.1rem;
+}
+
+.callout--error {
+  background-color: var(--fail-bg);
+  border: 1px solid var(--fail-border);
+  color: var(--fail-ink);
+}
+
+.callout--success {
+  background-color: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  color: var(--ok-ink);
+}
+
+.callout--info {
+  background-color: var(--bg-muted);
+  border: 1px solid var(--line-border);
+  color: var(--ink);
+}
+
+.callout__title {
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.callout__desc {
+  font-size: var(--ts-sm);
+  line-height: 1.5;
+}
+
+/* ---------- Form Kontrol Administrasi ---------- */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-field--full {
+  grid-column: 1 / -1;
+}
+
+.form-label {
+  font-size: var(--ts-sm);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.form-hint {
+  font-size: var(--ts-xs);
+  color: var(--ink-muted);
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line-border);
+  background-color: #FFFFFF;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--ts-sm);
+  transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+}
+
+.form-input[readonly] {
+  background-color: var(--bg-canvas);
+  color: var(--ink-muted);
+}
+
+.form-textarea {
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: var(--ink-placeholder);
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--ocean);
+  box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.16);
+}
+
+.checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: var(--ts-xs);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.checkbox-row input {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Toolbar Pencarian, Tab & Tabel Data ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  background-color: var(--bg-canvas);
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.toolbar__search {
+  flex: 1 1 240px;
+  max-width: 380px;
+}
+
+.tab-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-border);
+  background-color: #FFFFFF;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: var(--ts-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tab-btn:hover {
+  border-color: var(--ocean);
+  color: var(--ink);
+}
+
+.tab-btn[aria-pressed="true"] {
+  background-color: var(--ocean);
+  border-color: var(--ocean);
+  color: #FFFFFF;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--ts-sm);
+}
+
+.data-table th {
+  padding: 0.8rem 1.1rem;
+  background-color: #F7FAFD;
+  border-bottom: 1px solid var(--line-border);
+  font-size: var(--ts-xs);
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--line-subtle);
+  vertical-align: top;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table tbody tr:hover {
+  background-color: #F9FCFF;
+}
+
+.cell-primary {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.cell-sub {
+  font-size: var(--ts-xs);
+  color: var(--ink-muted);
+  margin-top: 0.15rem;
+}
+
+.cell-note {
+  font-size: var(--ts-xs);
+  color: var(--ocean-deep);
+  margin-top: 0.2rem;
+}
+
+.cell-error {
+  font-size: var(--ts-xs);
+  color: var(--fail-ink);
+  margin-top: 0.25rem;
+}
+
+.cell-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.table-empty {
+  padding: 2rem 1.25rem !important;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+/* ---------- Badges ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: var(--ts-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge--done {
+  background-color: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.badge--scheduled {
+  background-color: var(--sched-bg);
+  color: var(--sched-ink);
+}
+
+.badge--failed,
+.badge--cancelled {
+  background-color: var(--fail-bg);
+  color: var(--fail-ink);
+}
+
+/* ---------- Komposer & Pratinjau Email Pasien (admin/reminder.html) ---------- */
+.composer-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+.email-preview {
+  border: 1px solid var(--line-border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-canvas);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.email-preview__bar {
+  background-color: var(--navy-rail);
+  color: #FFFFFF;
+  padding: 0.75rem 1rem;
+  font-size: var(--ts-xs);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.email-preview__meta {
+  padding: 0.85rem 1.1rem;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid var(--line-subtle);
+  font-size: var(--ts-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.email-preview__sheet {
+  margin: 1rem;
+  padding: 1.25rem;
+  background-color: #FFFFFF;
+  border: 1px solid var(--line-border);
+  border-radius: var(--radius-sm);
+}
+
+.email-preview__faskes {
+  font-size: var(--ts-xs);
+  font-weight: 700;
+  color: var(--ocean);
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 2px solid var(--bg-muted);
+}
+
+.email-preview__body {
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: var(--ts-sm);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+/* ---------- Dialog Detail Email ---------- */
+.admin-dialog {
+  width: min(92vw, 560px);
+  border: 1px solid var(--line-border);
+  border-radius: var(--radius-md);
+  padding: 0;
+  box-shadow: 0 20px 50px rgba(7, 32, 48, 0.28);
+  color: var(--ink);
+}
+
+.admin-dialog::backdrop {
+  background: rgba(7, 32, 48, 0.48);
+}
+
+.admin-dialog__head {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--line-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-dialog__body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* ---------- Toast Pemberitahuan ---------- */
+.toast-region {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(92vw, 400px);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--navy-rail);
+  color: #FFFFFF;
+  font-size: var(--ts-sm);
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(7, 32, 48, 0.24);
+}
+
+.toast--error {
+  background-color: var(--fail-ink);
+}
+
+.toast__close {
+  border: 0;
+  background: transparent;
+  color: #FFFFFF;
+  font-size: 1.25rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+/* ==========================================================================
+   Responsif: Tablet & Desktop
+   ========================================================================== */
+@media (min-width: 720px) {
+  .summary-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .summary-cell:nth-child(2) {
+    border-top: 0;
+  }
+
+  .summary-cell:nth-child(even) {
+    border-left: 1px solid var(--line-subtle);
+  }
+
+  .form-grid--2col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .form-grid--3col {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .auth-card {
+    padding: 2.35rem 2.5rem;
+  }
+}
+
+@media (min-width: 980px) {
+  .auth-layout {
+    grid-template-columns: 1.05fr 1fr;
+  }
+
+  .auth-aside {
+    padding: 3rem 3.25rem;
+  }
+
+  .admin-shell {
+    flex-direction: row;
+  }
+
+  .sidebar {
+    width: 264px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+
+  .sidebar__top {
+    padding: 1.25rem 1.25rem;
+  }
+
+  .sidebar__nav {
+    flex: 1;
+    flex-direction: column;
+    overflow-x: visible;
+    padding: 1rem 0.85rem;
+    border-bottom: 0;
+  }
+
+  .nav-item {
+    justify-content: flex-start;
+  }
+
+  .nav-badge {
+    margin-left: auto;
+  }
+
+  .sidebar__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1rem 1.15rem;
+    border-top: 1px solid var(--navy-rail-line);
+    background-color: rgba(0, 0, 0, 0.14);
+  }
+
+  .sidebar__admin-name {
+    font-size: var(--ts-sm);
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+
+  .sidebar__admin-email {
+    font-size: 0.75rem;
+    color: #9DC4DF;
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-topbar {
+    padding: 0.9rem 2rem;
+  }
+
+  .workspace-body {
+    padding: 1.85rem 2rem 3.5rem;
+  }
+
+  .summary-strip {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .summary-cell + .summary-cell {
+    border-top: 0;
+    border-left: 1px solid var(--line-subtle);
+  }
+
+  .composer-split {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
