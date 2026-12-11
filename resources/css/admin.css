@@ -1095,7 +1095,14 @@ a {
 }
 
 .reschedule-item__btn,
-.panel__head > .btn {
+.panel__head > .btn,
+.panel__head > form,
+.panel__head > form .form-select,
+.page-header > .btn,
+.page-header .btn-row,
+.page-header .btn-row .btn,
+.panel__body .btn-row,
+.panel__body .btn-row .btn {
   width: 100%;
 }
 
@@ -1534,7 +1541,14 @@ a {
   }
 
   .reschedule-item__btn,
-  .panel__head > .btn {
+  .panel__head > .btn,
+  .panel__head > form,
+  .panel__head > form .form-select,
+  .page-header > .btn,
+  .page-header .btn-row,
+  .page-header .btn-row .btn,
+  .panel__body .btn-row,
+  .panel__body .btn-row .btn {
     width: auto;
   }
 
