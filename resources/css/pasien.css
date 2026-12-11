@@ -335,8 +335,9 @@ a:hover {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-left: auto;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
 }
 
 /* Sakelar Ukuran Tulisan Lansia */
@@ -732,6 +733,10 @@ a:hover {
   gap: 1rem;
 }
 
+.page-intro__top > .btn {
+  width: 100%;
+}
+
 .welcome__header,
 .page-intro__copy {
   display: flex;
@@ -892,6 +897,8 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  width: 100%;
   gap: 0.75rem;
 }
 
@@ -941,10 +948,10 @@ a:hover {
 
 .control-ticket__top {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.65rem 1rem;
+  gap: 0.65rem 0.85rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.22);
 }
@@ -959,11 +966,13 @@ a:hover {
 .countdown-pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.35rem 0.95rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0.35rem 0.9rem;
   border-radius: 999px;
   background-color: var(--note-amber-bg);
   color: var(--note-amber-ink);
-  font-size: var(--ts-sm);
+  font-size: var(--ts-xs);
   font-weight: 700;
 }
 
@@ -1034,6 +1043,10 @@ a:hover {
 .ticket-specs__row:last-child {
   padding-bottom: 0;
   border-bottom: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
 .ticket-specs__row dt {
@@ -1085,6 +1098,10 @@ a:hover {
   gap: 0.75rem;
 }
 
+.control-ticket__actions .btn {
+  width: 100%;
+}
+
 /* ---------- Daftar Kunjungan (Jadwal & Riwayat) ---------- */
 .upcoming-more {
   margin-top: 1.5rem;
@@ -1128,20 +1145,22 @@ a:hover {
   grid-area: date;
   display: inline-flex;
   flex-direction: row;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.9rem;
-  border-radius: var(--radius-sm);
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
   background-color: var(--ocean-tint);
-  color: var(--ocean-ink);
+  color: var(--ocean-deep);
   text-align: center;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .visit-row__date--past {
-  background-color: var(--bg-page);
-  border: 1px solid var(--ocean-tint-strong);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--ocean-border);
+  color: var(--ocean-ink);
 }
 
 .visit-row__date--cancelled {
@@ -1150,14 +1169,14 @@ a:hover {
 }
 
 .visit-row__day {
-  font-size: 1.45rem;
+  font-size: var(--ts-xs);
   font-weight: 700;
 }
 
 .visit-row__month {
-  font-size: var(--ts-sm);
+  font-size: var(--ts-xs);
   font-weight: 700;
-  color: var(--ink-secondary);
+  color: inherit;
 }
 
 .visit-row__date--cancelled .visit-row__month {
@@ -1238,12 +1257,15 @@ a:hover {
 .badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.4rem;
-  padding: 0.32rem 0.85rem;
+  min-height: 36px;
+  padding: 0.35rem 0.9rem;
   border-radius: 999px;
   font-size: var(--ts-xs);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
 .badge svg {
@@ -1415,9 +1437,10 @@ a:hover {
 }
 
 .btn--sm-patient {
-  min-height: 44px;
-  padding: 0.45rem 1rem;
-  font-size: var(--ts-xs);
+  width: 100%;
+  min-height: 48px;
+  padding: 0.55rem 1.15rem;
+  font-size: var(--ts-sm);
 }
 
 .attendance-reason-form {
@@ -1430,6 +1453,18 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+}
+
+.attendance-reason-form .select-control,
+.attendance-reason-form .input-control {
+  min-height: 48px;
+  font-size: var(--ts-sm);
+  font-weight: 400;
+  padding: 0.6rem 0.9rem;
+}
+
+.attendance-reason-form .select-control {
+  padding-right: 2.3rem;
 }
 
 .attendance-reason-form__intro {
@@ -1600,6 +1635,23 @@ a:hover {
     font-size: var(--ts-sm);
   }
 
+  .header-actions {
+    width: auto;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+
+  .page-intro__top > .btn,
+  .control-ticket__actions .btn,
+  .btn--sm-patient {
+    width: auto;
+  }
+
+  .section-head__right {
+    width: auto;
+    justify-content: flex-end;
+  }
+
   .btn--logout {
     min-height: 50px;
     padding-inline: 1.15rem;
@@ -1625,7 +1677,16 @@ a:hover {
   }
 
   .dob-grid {
-    grid-template-columns: 112px 1.65fr 1fr;
+    grid-template-columns: 96px 1.2fr 1.25fr;
+  }
+
+  .dob-grid .input-control,
+  .dob-grid .select-control {
+    padding-inline: 0.75rem;
+  }
+
+  .dob-grid .select-control {
+    padding-right: 2.15rem;
   }
 
   .dob-field--year {
@@ -1677,6 +1738,13 @@ a:hover {
     border-bottom: 0;
   }
 
+  .ticket-specs__row:last-child {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.25rem;
+  }
+
   .visit-row {
     grid-template-columns: 96px 1fr auto;
     grid-template-areas: "date main status";
@@ -1690,6 +1758,7 @@ a:hover {
     align-items: center;
     gap: 0.15rem;
     padding: 0.7rem 0.5rem;
+    border-radius: var(--radius-sm);
   }
 
   .visit-row__day {
@@ -1698,6 +1767,7 @@ a:hover {
 
   .visit-row__month {
     font-size: var(--ts-xs);
+    color: var(--ink-secondary);
   }
 
   .visit-row__status {
