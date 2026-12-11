@@ -234,5 +234,82 @@ class PulihWorkflowTest extends TestCase
             ->postJson("/admin/reminder/{$reminderId}/retry")
             ->assertOk()
             ->assertJsonPath('template_params.to_email', 'siti.aminah@gmail.com');
+
+        // 4. Unduh PDF Jadwal Kontrol & Riwayat Kontrol langsung menghasilkan file PDF bernama pasien
+        $pdfJadwal = $this->withSession(['patient_id' => $patient->id])->get('/jadwal/pdf');
+        $pdfJadwal->assertOk();
+        $pdfJadwal->assertHeader('content-type', 'application/pdf');
+        $this->assertStringContainsString('Jadwal_Kontrol_Siti_Aminah_', (string) $pdfJadwal->headers->get('content-disposition'));
+        $this->assertStringStartsWith('%PDF-', $pdfJadwal->getContent());
+
+        $pdfRiwayat = $this->withSession(['patient_id' => $patient->id])->get('/riwayat/pdf');
+        $pdfRiwayat->assertOk();
+        $pdfRiwayat->assertHeader('content-type', 'application/pdf');
+        $this->assertStringContainsString('Riwayat_Kontrol_Siti_Aminah_', (string) $pdfRiwayat->headers->get('content-disposition'));
+        $this->assertStringStartsWith('%PDF-', $pdfRiwayat->getContent());
+    }
+
+    public function test_patient_can_confirm_cannot_attend_and_admin_can_reschedule(): void
+    {
+        $admin = Admin::create([
+            'google_id' => 'google-oauth2|test-resched',
+            'nama' => 'Admin PULIH',
+            'email' => 'pulihapps@gmail.com',
+        ]);
+
+        $patient = Patient::create([
+            'id_admin' => $admin->id,
+            'nik' => '3276015405580077',
+            'nama_lengkap' => 'Siti Aminah',
+            'tanggal_lahir' => '1958-05-14',
+            'email' => 'siti.resched@gmail.com',
+            'no_hp' => '081288901122',
+            'alamat' => 'Jl. Melati No. 14',
+        ]);
+
+        $schedule = ControlSchedule::create([
+            'id_pasien' => $patient->id,
+            'id_admin' => $admin->id,
+            'tanggal_kontrol' => '2026-12-21',
+            'waktu_kontrol' => '08:00:00',
+            'poli_layanan' => 'Poli Penyakit Dalam (PTM)',
+            'status' => 'scheduled',
+        ]);
+
+        // 1. Pasien mengonfirmasi berhalangan hadir beserta alasan
+        $this->withSession(['patient_id' => $patient->id])
+            ->patch("/jadwal/{$schedule->id}/konfirmasi", [
+                'konfirmasi_pasien' => 'tidak_hadir',
+                'alasan_tidak_hadir' => 'Sedang kurang enak badan',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('control_schedules', [
+            'id' => $schedule->id,
+            'konfirmasi_pasien' => 'tidak_hadir',
+            'alasan_tidak_hadir' => 'Sedang kurang enak badan',
+        ]);
+
+        // 2. Peringatan muncul di Dashboard & halaman Jadwal Admin
+        $dash = $this->withSession(['admin_id' => $admin->id])->get('/admin/dashboard');
+        $dash->assertOk();
+        $dash->assertSee('Berhalangan Hadir');
+        $dash->assertSee('Sedang kurang enak badan');
+
+        // 3. Admin menjadwalkan ulang ke tanggal baru
+        $this->withSession(['admin_id' => $admin->id])
+            ->patch("/admin/jadwal/{$schedule->id}/reschedule", [
+                'tanggal_kontrol' => '2026-12-28',
+                'waktu_kontrol' => '09:00',
+                'poli_layanan' => 'Poli Penyakit Dalam (PTM)',
+                'catatan' => 'Jadwal disesuaikan ke 28 Desember 2026.',
+            ])
+            ->assertRedirect('/admin/jadwal')
+            ->assertSessionHas('rescheduled_schedule_id', $schedule->id);
+
+        $schedule->refresh();
+        $this->assertSame('2026-12-28', $schedule->tanggal_kontrol->format('Y-m-d'));
+        $this->assertSame('belum_konfirmasi', $schedule->konfirmasi_pasien);
+        $this->assertNull($schedule->alasan_tidak_hadir);
     }
 }

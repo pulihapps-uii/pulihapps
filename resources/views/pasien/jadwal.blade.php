@@ -5,6 +5,13 @@
 @section('content')
 <main id="konten-utama" class="wrap main-content">
 
+  @if (session('patient_notice'))
+    <div class="patient-flash" role="status">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p>{{ session('patient_notice') }}</p>
+    </div>
+  @endif
+
   <section class="page-intro" aria-labelledby="judul-hal-jadwal">
     <div class="page-intro__top">
       <div class="page-intro__copy">
@@ -12,13 +19,12 @@
         <p class="page-intro__desc">Daftar jadwal kontrol mendatang milik {{ $patient->nama_lengkap }} di {{ config('pulih.facility.name') }}.</p>
       </div>
 
-      <button type="button" class="btn btn--outline no-print" data-action="print">
+      <a href="{{ route('pasien.jadwal.pdf') }}" class="btn btn--outline no-print">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="6" y="14" width="12" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 4v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>Cetak Jadwal</span>
-      </button>
+        <span>Unduh Jadwal (PDF)</span>
+      </a>
     </div>
 
     @if ($cancelledCount > 0)
@@ -74,6 +80,8 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M12 11v5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.25" fill="currentColor"/></svg>
           <p><strong>Catatan petugas:</strong> {{ $nearestSchedule->catatan ?: 'Mohon membawa KTP dan kartu kontrol berobat.' }}</p>
         </div>
+
+        @include('pasien.partials.attendance-confirm', ['schedule' => $nearestSchedule, 'variant' => 'ticket'])
       </article>
     @elseif ($filter !== 'all')
       <div class="empty-state">
@@ -108,6 +116,9 @@
                 <p class="visit-row__service">{{ $item->poli_layanan }}</p>
                 <p class="visit-row__time tabular">{{ $item->tanggalLengkap(true) }} · Pukul {{ $item->waktuWib() }}</p>
                 <p class="visit-row__note">{{ $item->catatan ?: '-' }}</p>
+                @if ($item->status === 'scheduled')
+                  @include('pasien.partials.attendance-confirm', ['schedule' => $item, 'variant' => 'row'])
+                @endif
               </div>
               <div class="visit-row__status">
                 @if ($item->status === 'cancelled')

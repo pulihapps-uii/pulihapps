@@ -12,13 +12,12 @@
         <p class="page-intro__desc">Catatan seluruh kunjungan kontrol yang telah selesai dijalani oleh {{ $patient->nama_lengkap }}.</p>
       </div>
 
-      <button type="button" class="btn btn--outline no-print" data-action="print">
+      <a href="{{ route('pasien.riwayat.pdf') }}" class="btn btn--outline no-print">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="6" y="14" width="12" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 4v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>Cetak Riwayat</span>
-      </button>
+        <span>Unduh Riwayat (PDF)</span>
+      </a>
     </div>
 
     <div class="filter-bar">

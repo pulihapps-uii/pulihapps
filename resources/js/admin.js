@@ -228,11 +228,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const populateSchedules = (preferredSchedId, fillTemplate) => {
             const patient = findPatient(selPatient?.value);
+            const noSchedHint = document.getElementById('rem-no-schedule-hint');
+            const addSchedLink = document.getElementById('rem-add-schedule-link');
             if (inEmail) inEmail.value = patient ? patient.email : '';
 
             if (selSchedule) {
                 selSchedule.innerHTML = '<option value="">-- Tanpa kaitan jadwal spesifik --</option>';
                 if (patient && patient.schedules.length > 0) {
+                    if (noSchedHint) noSchedHint.hidden = true;
                     patient.schedules.forEach((sc) => {
                         const opt = document.createElement('option');
                         opt.value = String(sc.id);
@@ -245,6 +248,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else {
                         selSchedule.value = String(patient.schedules[0].id);
                     }
+                } else if (patient) {
+                    if (noSchedHint) noSchedHint.hidden = false;
+                    if (addSchedLink) addSchedLink.href = `/admin/jadwal?pasien=${patient.id}`;
+                } else if (noSchedHint) {
+                    noSchedHint.hidden = true;
                 }
             }
 

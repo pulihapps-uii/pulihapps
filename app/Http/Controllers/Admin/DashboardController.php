@@ -30,6 +30,12 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
+        $rescheduleRequests = ControlSchedule::with('patient')
+            ->where('status', 'scheduled')
+            ->where('konfirmasi_pasien', 'tidak_hadir')
+            ->orderByDesc('dikonfirmasi_pada')
+            ->get();
+
         $recentReminders = EmailReminder::with(['patient', 'admin'])
             ->orderByDesc('dikirim_pada')
             ->orderByDesc('id')
@@ -48,6 +54,7 @@ class DashboardController extends Controller
                 'sent_rate' => $sentRate,
             ],
             'upcomingSchedules' => $upcomingSchedules,
+            'rescheduleRequests' => $rescheduleRequests,
             'recentReminders' => $recentReminders,
             'emailjsConfig' => ReminderController::emailjsConfig(),
         ]);

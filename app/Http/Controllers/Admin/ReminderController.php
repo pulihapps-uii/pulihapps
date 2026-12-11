@@ -201,21 +201,36 @@ class ReminderController extends Controller
         $facility = config('pulih.facility');
         $schedule = $reminder->schedule;
 
+        // Jika belum dikaitkan jadwal, otomatis ambil jadwal `scheduled` terdekat milik pasien
+        if (! $schedule && $reminder->patient) {
+            $schedule = $reminder->patient->controlSchedules()
+                ->where('status', 'scheduled')
+                ->orderBy('tanggal_kontrol')
+                ->orderBy('waktu_kontrol')
+                ->first();
+
+            if ($schedule) {
+                $reminder->update(['id_jadwal' => $schedule->id]);
+            }
+        }
+
+        $portalUrl = config('pulih.portal_url') ?: (request()->getSchemeAndHttpHost().'/login');
+
         return [
             'to_email' => $reminder->email_tujuan,
             'to_name' => $reminder->patient->nama_lengkap,
             'subject' => $reminder->subjek,
             'message' => $reminder->isi_pesan,
             'reference_code' => $reminder->kodeReferensi(),
-            'sent_date' => now()->locale('id')->translatedFormat('j M Y, H.i').' WIB',
-            'schedule_date' => $schedule ? $schedule->tanggalLengkap(true) : '-',
-            'schedule_time' => $schedule ? $schedule->waktuWib() : '-',
-            'schedule_poli' => $schedule ? $schedule->poli_layanan : '-',
+            'sent_date' => now('Asia/Jakarta')->locale('id')->translatedFormat('j M Y, H.i').' WIB',
+            'schedule_date' => $schedule ? $schedule->tanggalLengkap(true) : 'Belum dijadwalkan',
+            'schedule_time' => $schedule ? $schedule->waktuWib() : 'Belum dijadwalkan',
+            'schedule_poli' => $schedule ? $schedule->poli_layanan : 'Belum dijadwalkan',
             'facility_name' => $facility['name'],
             'facility_address' => $facility['address'],
             'facility_phone' => $facility['phone'],
             'facility_hours' => $facility['hours'],
-            'portal_url' => url('/login'),
+            'portal_url' => $portalUrl,
         ];
     }
 

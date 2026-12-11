@@ -10,6 +10,8 @@ return [
         'hours' => env('PULIH_FACILITY_HOURS', 'Senin–Sabtu, 07.30–14.00 WIB'),
     ],
 
+    'portal_url' => env('PULIH_PORTAL_URL'),
+
     /*
     |--------------------------------------------------------------------------
     | Kebijakan Validasi Email Google Layanan Kesehatan (BR-01)

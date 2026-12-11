@@ -19,12 +19,16 @@ class ControlSchedule extends Model
         'poli_layanan',
         'catatan',
         'status',
+        'konfirmasi_pasien',
+        'alasan_tidak_hadir',
+        'dikonfirmasi_pada',
     ];
 
     protected function casts(): array
     {
         return [
             'tanggal_kontrol' => 'date',
+            'dikonfirmasi_pada' => 'datetime',
         ];
     }
 

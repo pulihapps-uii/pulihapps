@@ -27,7 +27,10 @@ Route::post('/keluar', [PatientAuthController::class, 'logout'])->name('pasien.l
 Route::middleware('patient.auth')->group(function () {
     Route::get('/beranda', [PortalController::class, 'beranda'])->name('pasien.beranda');
     Route::get('/jadwal', [PortalController::class, 'jadwal'])->name('pasien.jadwal');
+    Route::patch('/jadwal/{schedule}/konfirmasi', [PortalController::class, 'confirmAttendance'])->name('pasien.jadwal.konfirmasi');
+    Route::get('/jadwal/pdf', [PortalController::class, 'downloadJadwalPdf'])->name('pasien.jadwal.pdf');
     Route::get('/riwayat', [PortalController::class, 'riwayat'])->name('pasien.riwayat');
+    Route::get('/riwayat/pdf', [PortalController::class, 'downloadRiwayatPdf'])->name('pasien.riwayat.pdf');
 });
 
 /*
@@ -59,6 +62,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal.index');
         Route::post('/jadwal', [ScheduleController::class, 'store'])->name('jadwal.store');
         Route::put('/jadwal/{schedule}', [ScheduleController::class, 'update'])->name('jadwal.update');
+        Route::patch('/jadwal/{schedule}/reschedule', [ScheduleController::class, 'reschedule'])->name('jadwal.reschedule');
         Route::patch('/jadwal/{schedule}/complete', [ScheduleController::class, 'markCompleted'])->name('jadwal.complete');
 
         Route::get('/reminder', [ReminderController::class, 'index'])->name('reminder.index');

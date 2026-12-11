@@ -842,6 +842,12 @@ a {
   color: var(--ink);
 }
 
+.callout--warn {
+  background-color: var(--warn-bg);
+  border: 1.5px solid var(--warn-border);
+  color: var(--warn-ink);
+}
+
 .callout__title {
   font-weight: 700;
   margin-bottom: 0.2rem;
@@ -1081,6 +1087,11 @@ a {
 .badge--cancelled {
   background-color: var(--fail-bg);
   color: var(--fail-ink);
+}
+
+.badge--warn {
+  background-color: var(--warn-bg);
+  color: var(--warn-ink);
 }
 
 /* ---------- Komposer & Pratinjau Email Pasien (admin/reminder.html) ---------- */

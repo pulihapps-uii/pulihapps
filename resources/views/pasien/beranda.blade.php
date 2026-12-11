@@ -5,6 +5,13 @@
 @section('content')
 <main id="konten-utama" class="wrap main-content">
 
+  @if (session('patient_notice'))
+    <div class="patient-flash" role="status">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p>{{ session('patient_notice') }}</p>
+    </div>
+  @endif
+
   <!-- 1. Sapaan & Identitas Terdaftar -->
   <section class="welcome" aria-labelledby="judul-sapaan">
     <div class="welcome__header">
@@ -95,6 +102,8 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M12 11v5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.25" fill="currentColor"/></svg>
           <p><strong>Catatan petugas:</strong> {{ $nearestSchedule->catatan ?: 'Mohon membawa KTP dan kartu atau buku kontrol berobat.' }}</p>
         </div>
+
+        @include('pasien.partials.attendance-confirm', ['schedule' => $nearestSchedule, 'variant' => 'ticket'])
 
         <div class="control-ticket__actions">
           <a href="{{ route('pasien.jadwal') }}" class="btn btn--surface">

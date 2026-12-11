@@ -1320,6 +1320,183 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
+/* ---------- Konfirmasi Kehadiran Pasien (Hadir / Berhalangan Hadir) ---------- */
+.patient-flash {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius-md);
+  background-color: var(--status-done-bg);
+  border: 1.5px solid #96D8B0;
+  color: var(--status-done-ink);
+  font-size: var(--ts-sm);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.patient-flash svg {
+  width: 24px;
+  height: 24px;
+  margin-top: 0.1rem;
+}
+
+.attendance-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  border-radius: var(--radius-sm);
+}
+
+.attendance-box--ticket {
+  padding: 1.15rem 1.25rem;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.attendance-box--row {
+  margin-top: 0.85rem;
+  padding: 1rem;
+  background-color: var(--bg-page);
+  border: 1px solid var(--ocean-border);
+}
+
+.attendance-box__prompt {
+  font-size: var(--ts-sm);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.attendance-box--ticket .attendance-box__prompt {
+  color: #FFFFFF;
+}
+
+.attendance-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.attendance-actions__form {
+  margin: 0;
+}
+
+.attendance-decline summary {
+  list-style: none;
+}
+
+.attendance-decline summary::-webkit-details-marker {
+  display: none;
+}
+
+.btn--confirm-yes {
+  background-color: #167942;
+  color: #FFFFFF;
+  min-height: 54px;
+  box-shadow: 0 2px 6px rgba(11, 37, 56, 0.18);
+}
+
+.btn--confirm-yes:hover {
+  background-color: #115E33;
+  color: #FFFFFF;
+}
+
+.btn--confirm-no {
+  background-color: #FFF4D4;
+  color: #573A00;
+  border: 2px solid #E5BC52;
+  min-height: 54px;
+}
+
+.btn--confirm-no:hover {
+  background-color: #FFE7A6;
+  color: #3D2800;
+}
+
+.btn--sm-patient {
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  font-size: var(--ts-xs);
+}
+
+.attendance-reason-form {
+  margin-top: 0.85rem;
+  padding: 1.1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--ocean-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.attendance-reason-form__intro {
+  font-size: var(--ts-xs);
+  color: var(--ink-secondary);
+}
+
+.attendance-reason-form__label {
+  font-size: var(--ts-xs);
+  font-weight: 700;
+  color: var(--ocean-ink);
+}
+
+.attendance-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-sm);
+}
+
+.attendance-status svg {
+  width: 24px;
+  height: 24px;
+  margin-top: 0.1rem;
+}
+
+.attendance-status--yes {
+  background-color: var(--status-done-bg);
+  color: var(--status-done-ink);
+}
+
+.attendance-status--no {
+  background-color: var(--note-amber-bg);
+  border: 1px solid var(--note-amber-border);
+  color: var(--note-amber-ink);
+}
+
+.attendance-status__title {
+  font-size: var(--ts-sm);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.attendance-status__sub {
+  font-size: var(--ts-xs);
+  margin-top: 0.2rem;
+}
+
+.attendance-change__summary {
+  cursor: pointer;
+  font-size: var(--ts-xs);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.attendance-box--ticket .attendance-change__summary {
+  color: #E3F3FC;
+}
+
+@media (min-width: 680px) {
+  .attendance-actions {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
 /* ---------- Empty State Ramah Lansia ---------- */
 .empty-state {
   display: flex;

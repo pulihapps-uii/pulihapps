@@ -43,6 +43,27 @@
   </div>
 </section>
 
+@if ($rescheduleRequests->isNotEmpty())
+  <section class="callout callout--warn" role="region" aria-label="Permintaan jadwalkan ulang pasien">
+    <div style="width:100%;">
+      <p class="callout__title">{{ $rescheduleRequests->count() }} Pasien Mengabarkan Berhalangan Hadir — Perlu Dijadwalkan Ulang</p>
+      <div style="display:grid;gap:0.6rem;margin-top:0.65rem;">
+        @foreach ($rescheduleRequests as $req)
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.65rem 0.85rem;background:#FFFFFF;border:1px solid #ECCB78;border-radius:8px;">
+            <div>
+              <strong>{{ $req->patient->nama_lengkap }}</strong> · Jadwal semula: <span class="tabular">{{ $req->tanggalLengkap(true) }} ({{ $req->waktuWib() }})</span>
+              @if ($req->alasan_tidak_hadir)
+                <div class="cell-sub" style="color:#5A3C00;">Alasan pasien: "{{ $req->alasan_tidak_hadir }}"</div>
+              @endif
+            </div>
+            <a href="{{ route('admin.jadwal.index', ['reschedule' => $req->id]) }}" class="btn btn--sm btn--primary">Jadwalkan Ulang</a>
+          </div>
+        @endforeach
+      </div>
+    </div>
+  </section>
+@endif
+
 <section class="panel" aria-labelledby="judul-dash-jadwal">
   <div class="panel__head">
     <div>
@@ -74,14 +95,29 @@
               <div class="cell-sub">Pukul {{ $sc->waktuWib() }}</div>
             </td>
             <td>{{ $sc->poli_layanan }}</td>
-            <td><span class="badge badge--scheduled">Terjadwal</span></td>
+            <td>
+              @if ($sc->konfirmasi_pasien === 'tidak_hadir')
+                <span class="badge badge--warn">Berhalangan Hadir</span>
+                @if ($sc->alasan_tidak_hadir)
+                  <div class="cell-sub">{{ $sc->alasan_tidak_hadir }}</div>
+                @endif
+              @elseif ($sc->konfirmasi_pasien === 'hadir')
+                <span class="badge badge--done">Pasien Hadir</span>
+              @else
+                <span class="badge badge--scheduled">Terjadwal</span>
+              @endif
+            </td>
             <td class="cell-actions">
-              <a href="{{ route('admin.reminder.index', ['pasien' => $sc->id_pasien, 'jadwal' => $sc->id]) }}" class="btn btn--sm btn--outline">Kirim Email</a>
-              <form method="POST" action="{{ route('admin.jadwal.complete', $sc) }}">
-                @csrf
-                @method('PATCH')
-                <button type="submit" class="btn btn--sm btn--success-soft">Tandai Selesai</button>
-              </form>
+              @if ($sc->konfirmasi_pasien === 'tidak_hadir')
+                <a href="{{ route('admin.jadwal.index', ['reschedule' => $sc->id]) }}" class="btn btn--sm btn--primary">Jadwalkan Ulang</a>
+              @else
+                <a href="{{ route('admin.reminder.index', ['pasien' => $sc->id_pasien, 'jadwal' => $sc->id]) }}" class="btn btn--sm btn--outline">Kirim Email</a>
+                <form method="POST" action="{{ route('admin.jadwal.complete', $sc) }}">
+                  @csrf
+                  @method('PATCH')
+                  <button type="submit" class="btn btn--sm btn--success-soft">Tandai Selesai</button>
+                </form>
+              @endif
             </td>
           </tr>
         @empty

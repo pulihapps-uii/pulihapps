@@ -44,7 +44,11 @@
         <a href="{{ route('admin.jadwal.index') }}" class="nav-item {{ request()->routeIs('admin.jadwal.*') ? 'is-active' : '' }}" @if(request()->routeIs('admin.jadwal.*')) aria-current="page" @endif>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <span>Jadwal &amp; Riwayat Kontrol</span>
-          <span class="nav-badge tabular">{{ $sidebarCounts['upcoming_schedules'] ?? 0 }}</span>
+          @if (($sidebarCounts['reschedule_needed'] ?? 0) > 0)
+            <span class="nav-badge nav-badge--alert tabular">{{ $sidebarCounts['reschedule_needed'] }} ubah</span>
+          @else
+            <span class="nav-badge tabular">{{ $sidebarCounts['upcoming_schedules'] ?? 0 }}</span>
+          @endif
         </a>
         <a href="{{ route('admin.reminder.index') }}" class="nav-item {{ request()->routeIs('admin.reminder.*') ? 'is-active' : '' }}" @if(request()->routeIs('admin.reminder.*')) aria-current="page" @endif>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7.5l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>

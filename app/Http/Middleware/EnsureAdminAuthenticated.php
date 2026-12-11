@@ -34,6 +34,9 @@ class EnsureAdminAuthenticated
         View::share('sidebarCounts', [
             'active_patients' => PatientAccount::where('status', 'active')->count(),
             'upcoming_schedules' => ControlSchedule::where('status', 'scheduled')->count(),
+            'reschedule_needed' => ControlSchedule::where('status', 'scheduled')
+                ->where('konfirmasi_pasien', 'tidak_hadir')
+                ->count(),
             'failed_reminders' => EmailReminder::where('status_kirim', 'failed')->count(),
             'total_reminders' => EmailReminder::count(),
         ]);

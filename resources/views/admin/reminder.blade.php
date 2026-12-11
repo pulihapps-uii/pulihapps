@@ -70,6 +70,9 @@
           <div class="form-field form-field--full">
             <label for="rem-schedule" class="form-label">Kaitkan dengan Jadwal Kontrol (Muncul sebagai Tabel Slip Invoice)</label>
             <select id="rem-schedule" name="id_jadwal" class="form-select"></select>
+            <p id="rem-no-schedule-hint" class="form-hint" style="color:#881B1B;font-weight:700;" hidden>
+              Pasien ini belum memiliki jadwal kontrol mendatang. <a id="rem-add-schedule-link" href="{{ route('admin.jadwal.index') }}">Klik di sini untuk tambah jadwal dulu</a> agar Hari, Tanggal, Waktu &amp; Poli otomatis terisi di slip email.
+            </p>
           </div>
 
           <div class="form-field form-field--full">
