@@ -44,4 +44,32 @@ document.addEventListener('DOMContentLoaded', () => {
             yearInput.value = yearInput.value.replace(/[^0-9]/g, '').slice(0, 4);
         });
     }
+
+    // Drawer Navigasi Hamburger Mobile Pasien (Muncul dari Kanan)
+    const menuBtn = document.getElementById('btn-pasien-menu');
+    const drawer = document.getElementById('pasien-mobile-drawer');
+    const closeBtn = document.getElementById('btn-pasien-drawer-close');
+    const backdrop = document.getElementById('pasien-drawer-backdrop');
+
+    if (menuBtn && drawer) {
+        const setDrawerOpen = (open) => {
+            drawer.classList.toggle('is-open', open);
+            drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+            menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (backdrop) backdrop.hidden = !open;
+            document.body.style.overflow = open ? 'hidden' : '';
+        };
+
+        menuBtn.addEventListener('click', () => {
+            setDrawerOpen(!drawer.classList.contains('is-open'));
+        });
+        closeBtn?.addEventListener('click', () => setDrawerOpen(false));
+        backdrop?.addEventListener('click', () => setDrawerOpen(false));
+        window.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape' && drawer.classList.contains('is-open')) {
+                setDrawerOpen(false);
+                menuBtn.focus();
+            }
+        });
+    }
 });
