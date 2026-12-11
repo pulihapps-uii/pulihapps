@@ -67,7 +67,7 @@
 
       <fieldset class="field" aria-describedby="hint-dob">
         <legend class="field__label">Tanggal Lahir</legend>
-        <p id="hint-dob" class="field__hint">Pilih tanggal dan bulan lahir, lalu ketik 4 angka tahun lahir Anda.</p>
+        <p id="hint-dob" class="field__hint">Pilih tanggal dan bulan lahir, lalu ketik tahun lahir Anda.</p>
 
         <div class="dob-grid">
           <div class="dob-field">
@@ -98,7 +98,7 @@
           </div>
 
           <div class="dob-field dob-field--year">
-            <label for="tgl-tahun" class="dob-field__sublabel">Tahun Lahir (4 angka)</label>
+            <label for="tgl-tahun" class="dob-field__sublabel">Tahun Lahir</label>
             <input
               type="text"
               id="tgl-tahun"
