@@ -29,13 +29,8 @@
         </span>
       </a>
 
-      <div class="header-actions">
-        <div class="text-sizer" role="group" aria-label="Pengaturan ukuran tulisan">
-          <button type="button" class="text-sizer__btn" data-set-font="normal" aria-pressed="true" aria-label="Ukuran huruf normal">Normal</button>
-          <button type="button" class="text-sizer__btn" data-set-font="large" aria-pressed="false" aria-label="Ukuran huruf besar">Besar</button>
-        </div>
-
-        @if (isset($currentPatient))
+      @if (isset($currentPatient))
+        <div class="header-actions">
           <form method="POST" action="{{ route('pasien.logout') }}">
             @csrf
             <button type="submit" class="btn btn--outline btn--logout" aria-label="Keluar dari akun pasien">
@@ -45,8 +40,8 @@
               <span>Keluar</span>
             </button>
           </form>
-        @endif
-      </div>
+        </div>
+      @endif
     </div>
 
     @if (isset($currentPatient))
