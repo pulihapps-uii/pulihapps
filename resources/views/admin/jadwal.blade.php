@@ -157,7 +157,7 @@
   </div>
 </section>
 
-<section class="panel" aria-labelledby="judul-tabel-jadwal">
+<section id="jadwal-list-panel" class="panel" data-ajax-panel aria-labelledby="judul-tabel-jadwal">
   <div class="panel__head">
     <h2 id="judul-tabel-jadwal" class="panel__title">Daftar Jadwal &amp; Riwayat Kunjungan</h2>
   </div>
@@ -240,7 +240,7 @@
                   @if ($sc->konfirmasi_pasien === 'tidak_hadir')
                     <a href="{{ route('admin.jadwal.index', ['reschedule' => $sc->id]) }}" class="btn btn--sm btn--primary">Jadwalkan Ulang</a>
                   @else
-                    <form method="POST" action="{{ route('admin.jadwal.complete', $sc) }}">
+                    <form method="POST" action="{{ route('admin.jadwal.complete', $sc) }}" data-ajax-action data-toast-msg="Jadwal ditandai Selesai dan otomatis pindah ke Riwayat Kontrol pasien.">
                       @csrf
                       @method('PATCH')
                       <button type="submit" class="btn btn--sm btn--success-soft">Tandai Selesai</button>

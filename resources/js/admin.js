@@ -575,4 +575,145 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 6. Tingkatkan semua <select class="form-select"> menjadi dropdown kustom responsif
     enhanceAdminSelects();
+
+    // 7. Pembaruan Parsial (AJAX) untuk Panel Tabel & Filter agar Tidak Reload / Loncat ke Atas
+    const showAdminToast = (message, isError = false) => {
+        if (!message) return;
+        let region = document.querySelector('.toast-region');
+        if (!region) {
+            region = document.createElement('div');
+            region.className = 'toast-region';
+            region.setAttribute('aria-live', 'polite');
+            document.body.appendChild(region);
+        }
+        const toast = document.createElement('div');
+        toast.className = `toast${isError ? ' toast--error' : ''}`;
+        toast.setAttribute('role', 'status');
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = message;
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'toast__close';
+        closeBtn.setAttribute('aria-label', 'Tutup pemberitahuan');
+        closeBtn.textContent = '×';
+        closeBtn.addEventListener('click', () => toast.remove());
+
+        toast.appendChild(textSpan);
+        toast.appendChild(closeBtn);
+        region.appendChild(toast);
+        window.setTimeout(() => toast.remove(), 5000);
+    };
+
+    document.querySelectorAll('[data-ajax-panel]').forEach((panel) => {
+        const panelId = panel.id;
+        if (!panelId) return;
+
+        let activeController = null;
+
+        const refreshPanelFromUrl = async (targetUrl, updateHistory = true) => {
+            if (activeController) activeController.abort();
+            activeController = new AbortController();
+
+            const tableWrap = panel.querySelector('.table-scroll');
+            if (tableWrap) {
+                tableWrap.style.opacity = '0.55';
+                tableWrap.style.pointerEvents = 'none';
+            }
+
+            try {
+                const res = await fetch(targetUrl, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        Accept: 'text/html',
+                    },
+                    signal: activeController.signal,
+                });
+
+                if (!res.ok) {
+                    window.location.href = targetUrl;
+                    return;
+                }
+
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const nextPanel = doc.getElementById(panelId);
+
+                if (!nextPanel) {
+                    window.location.href = targetUrl;
+                    return;
+                }
+
+                panel.innerHTML = nextPanel.innerHTML;
+                if (updateHistory) {
+                    window.history.replaceState(null, '', targetUrl);
+                }
+                enhanceAdminSelects();
+            } catch (err) {
+                if (err?.name !== 'AbortError') {
+                    window.location.href = targetUrl;
+                }
+            }
+        };
+
+        // Klik tab kategori (Semua / Perlu Dijadwalkan Ulang / Jadwal Mendatang / Riwayat Selesai / Dibatalkan)
+        panel.addEventListener('click', (ev) => {
+            const tabLink = ev.target.closest('a.tab-btn[href]');
+            if (!tabLink || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+            ev.preventDefault();
+            refreshPanelFromUrl(tabLink.href, true);
+        });
+
+        // Submit pencarian (GET) & aksi cepat baris seperti "Tandai Selesai" (PATCH)
+        panel.addEventListener('submit', async (ev) => {
+            const form = ev.target.closest('form');
+            if (!form) return;
+
+            const method = (form.getAttribute('method') || 'GET').toUpperCase();
+
+            if (method === 'GET') {
+                ev.preventDefault();
+                const url = new URL(form.action || window.location.href, window.location.origin);
+                const params = new URLSearchParams(new FormData(form));
+                url.search = params.toString();
+                refreshPanelFromUrl(url.toString(), true);
+                return;
+            }
+
+            if (form.hasAttribute('data-ajax-action')) {
+                ev.preventDefault();
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const prevText = submitBtn ? submitBtn.textContent : '';
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Memproses...';
+                }
+
+                try {
+                    const res = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': getCsrfToken(),
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: new FormData(form),
+                    });
+
+                    if (!res.ok) {
+                        throw new Error('Gagal memperbarui data.');
+                    }
+
+                    await refreshPanelFromUrl(window.location.href, false);
+                    showAdminToast(form.dataset.toastMsg || 'Data berhasil diperbarui.');
+                } catch {
+                    showAdminToast('Gagal memperbarui status jadwal. Silakan coba lagi.', true);
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = prevText;
+                    }
+                }
+            }
+        });
+    });
 });
