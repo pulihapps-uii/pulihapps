@@ -98,6 +98,55 @@ async function sendViaEmailJsAndReport(endpointUrl, formData, submitButton, orig
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    // 0. Sidebar Fleksibel (Collapse/Expand Desktop + Drawer Mobile)
+    const shell = document.getElementById('admin-shell');
+    const sidebarToggle = document.getElementById('btn-sidebar-toggle');
+    const mobileMenuBtn = document.getElementById('btn-mobile-sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    const SIDEBAR_KEY = 'pulih_admin_sidebar_collapsed';
+
+    if (shell) {
+        try {
+            if (window.localStorage.getItem(SIDEBAR_KEY) === '1') {
+                shell.classList.add('is-collapsed');
+                sidebarToggle?.setAttribute('aria-expanded', 'false');
+            }
+        } catch {
+            // abaikan
+        }
+
+        const closeMobileDrawer = () => {
+            shell.classList.remove('is-mobile-open');
+            if (backdrop) backdrop.hidden = true;
+            mobileMenuBtn?.setAttribute('aria-expanded', 'false');
+        };
+
+        sidebarToggle?.addEventListener('click', () => {
+            if (window.innerWidth < 980) {
+                closeMobileDrawer();
+                return;
+            }
+            const collapsed = shell.classList.toggle('is-collapsed');
+            sidebarToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            try {
+                window.localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0');
+            } catch {
+                // abaikan
+            }
+        });
+
+        mobileMenuBtn?.addEventListener('click', () => {
+            const opened = shell.classList.toggle('is-mobile-open');
+            if (backdrop) backdrop.hidden = !opened;
+            mobileMenuBtn.setAttribute('aria-expanded', opened ? 'true' : 'false');
+        });
+
+        backdrop?.addEventListener('click', closeMobileDrawer);
+        window.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape') closeMobileDrawer();
+        });
+    }
+
     // 1. Filter NIK hanya 16 digit angka
     const nikInput = document.getElementById('reg-nik');
     if (nikInput) {
