@@ -64,6 +64,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/reminder', [ReminderController::class, 'index'])->name('reminder.index');
         Route::post('/reminder', [ReminderController::class, 'store'])->name('reminder.store');
         Route::post('/reminder/{reminder}/retry', [ReminderController::class, 'retry'])->name('reminder.retry');
+        Route::patch('/reminder/{reminder}/status', [ReminderController::class, 'updateStatus'])->name('reminder.status');
         Route::get('/reminder/{reminder}/preview', [ReminderController::class, 'preview'])->name('reminder.preview');
     });
 });

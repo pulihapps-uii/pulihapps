@@ -8,6 +8,7 @@ use App\Models\Admin;
 use App\Models\ControlSchedule;
 use App\Models\EmailReminder;
 use App\Models\Patient;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -49,8 +50,7 @@ class ReminderController extends Controller
             ];
         })->values()->all();
 
-        $smtpReady = config('mail.default') === 'log'
-            || (filled(config('mail.mailers.smtp.username')) && filled(config('mail.mailers.smtp.password')));
+        $emailjsConfig = self::emailjsConfig();
 
         return view('admin.reminder', [
             'patients' => $patients,
@@ -59,14 +59,16 @@ class ReminderController extends Controller
             'statusFilter' => $statusFilter,
             'preselectPatientId' => $preselectPatientId,
             'preselectScheduleId' => $preselectScheduleId,
-            'smtpReady' => $smtpReady,
+            'emailjsConfig' => $emailjsConfig,
         ]);
     }
 
     /**
-     * FR-05 & BR-07: Simpan catatan reminder & kirim via Laravel Mail (SMTP Gmail).
+     * FR-05 & BR-07: Simpan catatan reminder ke MySQL.
+     * Bila dipanggil via fetch JSON (EmailJS di browser), kembalikan payload template_params
+     * agar browser langsung mengirim lewat EmailJS lalu melapor statusnya ke `updateStatus`.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         /** @var Admin $admin */
         $admin = $request->attributes->get('admin');
@@ -91,22 +93,85 @@ class ReminderController extends Controller
             'created_at' => now(),
         ]);
 
-        return $this->deliverReminder($reminder, $admin);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'id' => $reminder->id,
+                'email_tujuan' => $reminder->email_tujuan,
+                'status_url' => route('admin.reminder.status', $reminder),
+                'template_params' => $this->buildTemplateParams($reminder),
+            ], 201);
+        }
+
+        return $this->deliverViaLaravelMail($reminder, $admin);
     }
 
     /**
-     * FR-06 & US-04: Kirim ulang email reminder yang sebelumnya berstatus `failed`.
+     * FR-06 & US-04: Kirim ulang email reminder yang sebelumnya gagal.
      */
-    public function retry(Request $request, EmailReminder $reminder): RedirectResponse
+    public function retry(Request $request, EmailReminder $reminder): RedirectResponse|JsonResponse
     {
         /** @var Admin $admin */
         $admin = $request->attributes->get('admin');
 
-        return $this->deliverReminder($reminder, $admin);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'id' => $reminder->id,
+                'email_tujuan' => $reminder->email_tujuan,
+                'status_url' => route('admin.reminder.status', $reminder),
+                'template_params' => $this->buildTemplateParams($reminder),
+            ]);
+        }
+
+        return $this->deliverViaLaravelMail($reminder, $admin);
     }
 
     /**
-     * Pratinjau penuh tampilan email bergaya invoice yang dikirim ke pasien.
+     * Memperbarui status pengiriman (`sent` / `failed`) di MySQL setelah EmailJS merespons.
+     */
+    public function updateStatus(Request $request, EmailReminder $reminder): JsonResponse
+    {
+        /** @var Admin $admin */
+        $admin = $request->attributes->get('admin');
+
+        $validated = $request->validate([
+            'status_kirim' => ['required', 'in:sent,failed'],
+            'error_message' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $reminder->update([
+            'id_admin' => $admin->id,
+            'status_kirim' => $validated['status_kirim'],
+            'dikirim_pada' => now(),
+        ]);
+
+        if ($validated['status_kirim'] === 'sent') {
+            $request->session()->flash(
+                'toast_success',
+                "Email pengingat berhasil dikirim via EmailJS ke {$reminder->email_tujuan} (Status: Terkirim)."
+            );
+        } else {
+            $detail = trim((string) ($validated['error_message'] ?? ''));
+            Log::warning('Pengiriman EmailJS gagal', [
+                'reminder_id' => $reminder->id,
+                'email' => $reminder->email_tujuan,
+                'error' => $detail,
+            ]);
+            $request->session()->flash(
+                'toast_error',
+                "Pengiriman EmailJS ke {$reminder->email_tujuan} gagal (Status: Gagal)."
+                .($detail !== '' ? " Detail: {$detail}" : '')
+            );
+        }
+
+        return response()->json([
+            'ok' => true,
+            'id' => $reminder->id,
+            'status_kirim' => $reminder->status_kirim,
+        ]);
+    }
+
+    /**
+     * Pratinjau penuh tampilan email bergaya slip/invoice.
      */
     public function preview(EmailReminder $reminder): View
     {
@@ -116,14 +181,52 @@ class ReminderController extends Controller
         ]);
     }
 
-    private function deliverReminder(EmailReminder $reminder, Admin $admin): RedirectResponse
+    public static function emailjsConfig(): array
+    {
+        $publicKey = (string) config('services.emailjs.public_key', '');
+        $serviceId = (string) config('services.emailjs.service_id', '');
+        $templateId = (string) config('services.emailjs.template_id', '');
+
+        return [
+            'public_key' => $publicKey,
+            'service_id' => $serviceId,
+            'template_id' => $templateId,
+            'ready' => $publicKey !== '' && $serviceId !== '' && $templateId !== '',
+        ];
+    }
+
+    private function buildTemplateParams(EmailReminder $reminder): array
+    {
+        $reminder->loadMissing(['patient', 'schedule']);
+        $facility = config('pulih.facility');
+        $schedule = $reminder->schedule;
+
+        return [
+            'to_email' => $reminder->email_tujuan,
+            'to_name' => $reminder->patient->nama_lengkap,
+            'subject' => $reminder->subjek,
+            'message' => $reminder->isi_pesan,
+            'reference_code' => $reminder->kodeReferensi(),
+            'sent_date' => now()->locale('id')->translatedFormat('j M Y, H.i').' WIB',
+            'schedule_date' => $schedule ? $schedule->tanggalLengkap(true) : '-',
+            'schedule_time' => $schedule ? $schedule->waktuWib() : '-',
+            'schedule_poli' => $schedule ? $schedule->poli_layanan : '-',
+            'facility_name' => $facility['name'],
+            'facility_address' => $facility['address'],
+            'facility_phone' => $facility['phone'],
+            'facility_hours' => $facility['hours'],
+            'portal_url' => url('/login'),
+        ];
+    }
+
+    private function deliverViaLaravelMail(EmailReminder $reminder, Admin $admin): RedirectResponse
     {
         try {
             if (
                 config('mail.default') === 'smtp'
                 && (! filled(config('mail.mailers.smtp.username')) || ! filled(config('mail.mailers.smtp.password')))
             ) {
-                throw new \RuntimeException('MAIL_USERNAME dan MAIL_PASSWORD (App Password Gmail) belum diisi pada file .env.');
+                throw new \RuntimeException('Kredensial EmailJS atau SMTP belum diisi pada file .env.');
             }
 
             Mail::to($reminder->email_tujuan)->send(new ControlReminderMail($reminder));
@@ -136,7 +239,7 @@ class ReminderController extends Controller
 
             return redirect()
                 ->route('admin.reminder.index')
-                ->with('toast_success', "Email pengingat bergaya slip resmi berhasil dikirim ke {$reminder->email_tujuan} (Status: Terkirim).");
+                ->with('toast_success', "Email pengingat berhasil dikirim ke {$reminder->email_tujuan} (Status: Terkirim).");
         } catch (Throwable $e) {
             Log::error('Gagal mengirim email reminder PULIH', [
                 'reminder_id' => $reminder->id,
@@ -152,7 +255,7 @@ class ReminderController extends Controller
 
             return redirect()
                 ->route('admin.reminder.index')
-                ->with('toast_error', "Pengiriman ke {$reminder->email_tujuan} gagal tercatat (Status: Gagal). Detail: {$e->getMessage()}");
+                ->with('toast_error', "Pengiriman ke {$reminder->email_tujuan} gagal (Status: Gagal). Detail: {$e->getMessage()}");
         }
     }
 }

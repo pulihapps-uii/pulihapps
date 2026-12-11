@@ -1,0 +1,334 @@
+<!--
+===============================================================================
+TEMPLATE HTML EMAILJS — PULIH v2.0 (Bergaya Slip / Invoice Resmi Faskes)
+===============================================================================
+Cara pasang di Dashboard EmailJS (https://dashboard.emailjs.com/admin/templates):
+1. Klik "Create New Template".
+2. Di panel Settings sebelah kanan:
+   - To Email   : {{to_email}}
+   - Subject    : {{subject}}
+   - From Name  : {{facility_name}}
+3. Di editor konten email, klik tab "Code" (HTML) lalu tempel seluruh kode di bawah.
+4. Klik "Save", lalu salin Template ID ke .env (EMAILJS_TEMPLATE_ID).
+===============================================================================
+-->
+<div
+    style="
+        margin: 0;
+        padding: 24px 12px;
+        background-color: #f0f8ff;
+        font-family: &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;
+        color: #0b2538;
+    "
+>
+    <table
+        role="presentation"
+        width="100%"
+        cellpadding="0"
+        cellspacing="0"
+        border="0"
+        style="
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border: 1px solid #b9ddf2;
+            border-radius: 14px;
+            overflow: hidden;
+        "
+    >
+        <tr>
+            <td
+                style="
+                    background-color: #025482;
+                    padding: 22px 26px;
+                    color: #ffffff;
+                "
+            >
+                <table
+                    role="presentation"
+                    width="100%"
+                    cellpadding="0"
+                    cellspacing="0"
+                    border="0"
+                >
+                    <tr>
+                        <td valign="middle">
+                            <div
+                                style="
+                                    font-size: 20px;
+                                    font-weight: 700;
+                                    letter-spacing: 0.04em;
+                                    color: #ffffff;
+                                "
+                            >
+                                PULIH
+                            </div>
+                            <div
+                                style="
+                                    font-size: 13px;
+                                    color: #d5ecf9;
+                                    margin-top: 2px;
+                                "
+                            >
+                                {{facility_name}}
+                            </div>
+                        </td>
+                        <td align="right" valign="middle">
+                            <div
+                                style="
+                                    font-size: 11px;
+                                    letter-spacing: 0.05em;
+                                    text-transform: uppercase;
+                                    color: #b8def4;
+                                "
+                            >
+                                Slip Pengingat Kontrol
+                            </div>
+                            <div
+                                style="
+                                    font-size: 14px;
+                                    font-weight: 700;
+                                    color: #ffffff;
+                                    margin-top: 2px;
+                                "
+                            >
+                                {{reference_code}}
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        <tr>
+            <td
+                style="
+                    background-color: #e6f3fc;
+                    padding: 12px 26px;
+                    border-bottom: 1px solid #c8e3f4;
+                    font-size: 13px;
+                    color: #2e4e65;
+                "
+            >
+                <strong>Penerima:</strong> {{to_name}} &nbsp;|&nbsp;
+                <strong>Dikirim:</strong> {{sent_date}}
+            </td>
+        </tr>
+
+        <tr>
+            <td style="padding: 24px 26px 16px 26px">
+                <h2
+                    style="
+                        margin: 0 0 12px 0;
+                        font-size: 19px;
+                        line-height: 1.35;
+                        color: #0b2538;
+                    "
+                >
+                    {{subject}}
+                </h2>
+                <div
+                    style="
+                        font-size: 15px;
+                        line-height: 1.65;
+                        color: #10283a;
+                        white-space: pre-line;
+                    "
+                >
+                    {{message}}
+                </div>
+            </td>
+        </tr>
+
+        <tr>
+            <td style="padding: 4px 26px 20px 26px">
+                <table
+                    role="presentation"
+                    width="100%"
+                    cellpadding="0"
+                    cellspacing="0"
+                    border="0"
+                    style="
+                        border: 1px solid #b9ddf2;
+                        border-radius: 10px;
+                        overflow: hidden;
+                        border-collapse: separate;
+                    "
+                >
+                    <tr>
+                        <td
+                            colspan="2"
+                            style="
+                                background-color: #0077b6;
+                                color: #ffffff;
+                                padding: 10px 16px;
+                                font-size: 14px;
+                                font-weight: 700;
+                            "
+                        >
+                            Rincian Jadwal Kontrol Terdaftar
+                        </td>
+                    </tr>
+                    <tr>
+                        <td
+                            style="
+                                padding: 10px 16px;
+                                border-bottom: 1px solid #e2f1fa;
+                                font-size: 14px;
+                                color: #38566b;
+                                width: 42%;
+                            "
+                        >
+                            Nama Pasien
+                        </td>
+                        <td
+                            style="
+                                padding: 10px 16px;
+                                border-bottom: 1px solid #e2f1fa;
+                                font-size: 15px;
+                                font-weight: 700;
+                                color: #0b2538;
+                            "
+                        >
+                            {{to_name}}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td
+                            style="
+                                padding: 10px 16px;
+                                border-bottom: 1px solid #e2f1fa;
+                                font-size: 14px;
+                                color: #38566b;
+                            "
+                        >
+                            Hari &amp; Tanggal
+                        </td>
+                        <td
+                            style="
+                                padding: 10px 16px;
+                                border-bottom: 1px solid #e2f1fa;
+                                font-size: 15px;
+                                font-weight: 700;
+                                color: #0b2538;
+                            "
+                        >
+                            {{schedule_date}}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td
+                            style="
+                                padding: 10px 16px;
+                                border-bottom: 1px solid #e2f1fa;
+                                font-size: 14px;
+                                color: #38566b;
+                            "
+                        >
+                            Waktu Kedatangan
+                        </td>
+                        <td
+                            style="
+                                padding: 10px 16px;
+                                border-bottom: 1px solid #e2f1fa;
+                                font-size: 15px;
+                                font-weight: 700;
+                                color: #0077b6;
+                            "
+                        >
+                            {{schedule_time}}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td
+                            style="
+                                padding: 10px 16px;
+                                font-size: 14px;
+                                color: #38566b;
+                            "
+                        >
+                            Poli / Layanan
+                        </td>
+                        <td
+                            style="
+                                padding: 10px 16px;
+                                font-size: 15px;
+                                font-weight: 700;
+                                color: #0b2538;
+                            "
+                        >
+                            {{schedule_poli}}
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        <tr>
+            <td style="padding: 0 26px 20px 26px">
+                <div
+                    style="
+                        background-color: #fff4d6;
+                        border: 1px solid #eccb78;
+                        border-radius: 10px;
+                        padding: 13px 16px;
+                        font-size: 14px;
+                        line-height: 1.55;
+                        color: #573a00;
+                    "
+                >
+                    <strong>Persiapan Kehadiran:</strong> Mohon hadir 15 menit
+                    lebih awal dengan membawa KTP serta kartu atau buku kontrol
+                    berobat.
+                </div>
+            </td>
+        </tr>
+
+        <tr>
+            <td align="center" style="padding: 0 26px 24px 26px">
+                <a
+                    href="{{portal_url}}"
+                    style="
+                        display: inline-block;
+                        background-color: #0077b6;
+                        color: #ffffff;
+                        text-decoration: none;
+                        font-size: 15px;
+                        font-weight: 700;
+                        padding: 12px 24px;
+                        border-radius: 10px;
+                    "
+                >
+                    Lihat Jadwal &amp; Riwayat di Web PULIH
+                </a>
+                <div style="font-size: 12px; color: #4a6a80; margin-top: 8px">
+                    Masuk cukup menggunakan Nama Lengkap dan Tanggal Lahir Anda.
+                </div>
+            </td>
+        </tr>
+
+        <tr>
+            <td
+                style="
+                    background-color: #0b2538;
+                    color: #cfe5f4;
+                    padding: 16px 26px;
+                    font-size: 12px;
+                    line-height: 1.6;
+                "
+            >
+                <div style="font-weight: 700; color: #ffffff; font-size: 13px">
+                    {{facility_name}}
+                </div>
+                <div>
+                    {{facility_address}} · Telp. {{facility_phone}}
+                    ({{facility_hours}})
+                </div>
+                <div style="margin-top: 6px; color: #9dc0d9">
+                    Email ini dikirim resmi melalui sistem PULIH v2.0 dan tidak
+                    memuat data medis sensitif.
+                </div>
+            </td>
+        </tr>
+    </table>
+</div>

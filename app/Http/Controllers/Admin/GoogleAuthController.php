@@ -50,6 +50,7 @@ class GoogleAuthController extends Controller
         }
 
         return Socialite::driver('google')
+            ->redirectUrl(route('admin.auth.google.callback'))
             ->with(['prompt' => 'select_account'])
             ->redirect();
     }
@@ -60,7 +61,9 @@ class GoogleAuthController extends Controller
     public function handleGoogleCallback(Request $request): RedirectResponse
     {
         try {
-            $googleUser = Socialite::driver('google')->user();
+            $googleUser = Socialite::driver('google')
+                ->redirectUrl(route('admin.auth.google.callback'))
+                ->user();
         } catch (Throwable $e) {
             return redirect()
                 ->route('admin.login')

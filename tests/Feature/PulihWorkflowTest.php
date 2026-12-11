@@ -169,4 +169,70 @@ class PulihWorkflowTest extends TestCase
         ]);
         $res->assertSessionHasErrors('auth');
     }
+
+    public function test_emailjs_json_flow_persists_queued_sent_and_retry(): void
+    {
+        $admin = Admin::create([
+            'google_id' => 'google-oauth2|test-ejs',
+            'nama' => 'Admin PULIH',
+            'email' => 'pulihapps@gmail.com',
+        ]);
+
+        $patient = Patient::create([
+            'id_admin' => $admin->id,
+            'nik' => '3276015405580099',
+            'nama_lengkap' => 'Siti Aminah',
+            'tanggal_lahir' => '1958-05-14',
+            'email' => 'siti.aminah@gmail.com',
+            'no_hp' => '081288901122',
+            'alamat' => 'Jl. Melati No. 14',
+        ]);
+
+        $schedule = ControlSchedule::create([
+            'id_pasien' => $patient->id,
+            'id_admin' => $admin->id,
+            'tanggal_kontrol' => '2026-12-21',
+            'waktu_kontrol' => '08:00:00',
+            'poli_layanan' => 'Poli Penyakit Dalam (PTM)',
+            'status' => 'scheduled',
+        ]);
+
+        // 1. Browser POST JSON -> tersimpan `queued` & mengembalikan template_params EmailJS
+        $create = $this->withSession(['admin_id' => $admin->id])
+            ->postJson('/admin/reminder', [
+                'id_pasien' => $patient->id,
+                'id_jadwal' => $schedule->id,
+                'subjek' => 'Pengingat EmailJS',
+                'isi_pesan' => 'Yth. Ibu Siti Aminah, pengingat kontrol rutin.',
+            ]);
+
+        $create->assertCreated();
+        $create->assertJsonPath('template_params.to_email', 'siti.aminah@gmail.com');
+        $create->assertJsonPath('template_params.schedule_poli', 'Poli Penyakit Dalam (PTM)');
+
+        $reminderId = $create->json('id');
+        $this->assertDatabaseHas('email_reminders', [
+            'id' => $reminderId,
+            'status_kirim' => 'queued',
+        ]);
+
+        // 2. Browser melapor status `sent` setelah emailjs.send() sukses
+        $this->withSession(['admin_id' => $admin->id])
+            ->patchJson("/admin/reminder/{$reminderId}/status", [
+                'status_kirim' => 'sent',
+            ])
+            ->assertOk()
+            ->assertJsonPath('status_kirim', 'sent');
+
+        $this->assertDatabaseHas('email_reminders', [
+            'id' => $reminderId,
+            'status_kirim' => 'sent',
+        ]);
+
+        // 3. Endpoint retry JSON mengembalikan payload EmailJS siap kirim ulang
+        $this->withSession(['admin_id' => $admin->id])
+            ->postJson("/admin/reminder/{$reminderId}/retry")
+            ->assertOk()
+            ->assertJsonPath('template_params.to_email', 'siti.aminah@gmail.com');
+    }
 }

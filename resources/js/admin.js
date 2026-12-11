@@ -1,6 +1,101 @@
 /* ==========================================================================
    PULIH v2.0 — Interaksi Workstation Administrasi Faskes (Vite Entry)
+   Termasuk pengiriman email transaksional langsung via EmailJS (@emailjs/browser)
+   dengan pencatatan status otomatis ke database MySQL Laravel.
    ========================================================================== */
+
+import emailjs from '@emailjs/browser';
+
+function getCsrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+}
+
+function readJsonScript(id, fallback = null) {
+    const el = document.getElementById(id);
+    if (!el) return fallback;
+    try {
+        return JSON.parse(el.textContent || 'null') ?? fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+async function sendViaEmailJsAndReport(endpointUrl, formData, submitButton, originalLabel) {
+    const emailjsCfg = readJsonScript('emailjs-config', {});
+    const csrf = getCsrfToken();
+
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = 'Mengirim via EmailJS...';
+    }
+
+    try {
+        // 1. Simpan/ambil catatan reminder di MySQL Laravel
+        const createRes = await fetch(endpointUrl, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'X-CSRF-TOKEN': csrf,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: formData,
+        });
+
+        const payload = await createRes.json().catch(() => ({}));
+        if (!createRes.ok) {
+            const firstErr = payload?.message || 'Validasi formulir gagal. Mohon periksa isian Anda.';
+            window.alert(firstErr);
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = originalLabel;
+            }
+            return;
+        }
+
+        // 2. Kirim email nyata lewat EmailJS
+        let finalStatus = 'failed';
+        let errMessage = '';
+
+        if (!emailjsCfg?.ready) {
+            errMessage = 'EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, dan EMAILJS_TEMPLATE_ID belum diisi di file .env.';
+        } else {
+            try {
+                await emailjs.send(
+                    emailjsCfg.service_id,
+                    emailjsCfg.template_id,
+                    payload.template_params,
+                    { publicKey: emailjsCfg.public_key }
+                );
+                finalStatus = 'sent';
+            } catch (ejsErr) {
+                errMessage = ejsErr?.text || ejsErr?.message || 'Gagal menghubungi layanan EmailJS.';
+            }
+        }
+
+        // 3. Laporkan status akhir (`sent` / `failed`) kembali ke MySQL Laravel
+        await fetch(payload.status_url, {
+            method: 'PATCH',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrf,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({
+                status_kirim: finalStatus,
+                error_message: errMessage || null,
+            }),
+        });
+
+        window.location.reload();
+    } catch (networkErr) {
+        window.alert('Terjadi kesalahan jaringan saat mengirim pengingat: ' + (networkErr?.message || 'Unknown error'));
+        if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.textContent = originalLabel;
+        }
+    }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Filter NIK hanya 16 digit angka
@@ -32,13 +127,28 @@ document.addEventListener('DOMContentLoaded', () => {
     // 3. Auto-tutup Toast Notifikasi
     document.querySelectorAll('.toast').forEach((toast) => {
         toast.querySelector('.toast__close')?.addEventListener('click', () => toast.remove());
-        window.setTimeout(() => toast.remove(), 5500);
+        window.setTimeout(() => toast.remove(), 6000);
     });
 
-    // 4. Komposer & Pratinjau Live Email Bergaya Invoice (Halaman Reminder)
+    // 4. Intercept Kirim Ulang (`data-emailjs-retry`) di Dashboard & Halaman Reminder
+    document.querySelectorAll('form[data-emailjs-retry]').forEach((retryForm) => {
+        retryForm.addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const btn = retryForm.querySelector('button[type="submit"]');
+            sendViaEmailJsAndReport(
+                retryForm.action,
+                new FormData(retryForm),
+                btn,
+                btn ? btn.textContent : 'Kirim Ulang'
+            );
+        });
+    });
+
+    // 5. Komposer, Pratinjau Live & Pengiriman EmailJS di Halaman Reminder
     const payloadScript = document.getElementById('reminder-patients-data');
     if (payloadScript) {
         const patients = JSON.parse(payloadScript.textContent || '[]');
+        const remForm = document.getElementById('reminder-form');
         const selPatient = document.getElementById('rem-patient');
         const inEmail = document.getElementById('rem-email-target');
         const selSchedule = document.getElementById('rem-schedule');
@@ -160,5 +270,19 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-rem-template]').forEach((btn) => {
             btn.addEventListener('click', () => applyTemplate(btn.getAttribute('data-rem-template')));
         });
+
+        if (remForm) {
+            remForm.addEventListener('submit', (ev) => {
+                ev.preventDefault();
+                if (!remForm.reportValidity()) return;
+                const btn = remForm.querySelector('button[type="submit"]');
+                sendViaEmailJsAndReport(
+                    remForm.action,
+                    new FormData(remForm),
+                    btn,
+                    btn ? btn.textContent : 'Kirim Reminder ke Email Pasien'
+                );
+            });
+        }
     }
 });

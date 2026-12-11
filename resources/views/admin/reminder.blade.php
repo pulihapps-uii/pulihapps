@@ -1,21 +1,22 @@
 @extends('layouts.admin')
 
 @section('title', 'Kirim Reminder Email')
-@section('topbar_label', 'Modul Pengiriman Email Reminder (Gmail SMTP)')
+@section('topbar_label', 'Modul Pengiriman Email Reminder (EmailJS)')
 
 @section('content')
+<script id="emailjs-config" type="application/json">@json($emailjsConfig)</script>
 <div class="page-header">
   <div>
     <h1 class="page-header__title">Tulis &amp; Kirim Reminder ke Email Pasien</h1>
-    <p class="page-header__desc">Email dikirim melalui <strong>Laravel Mail (Gmail SMTP)</strong> dengan format slip resmi bergaya <em>invoice</em> agar rapi, tepercaya, dan mudah dibaca pasien lansia.</p>
+    <p class="page-header__desc">Email dikirim langsung ke kotak masuk pasien melalui <strong>EmailJS</strong> dengan format slip resmi bergaya <em>invoice</em>, dan status pengirimannya otomatis tersimpan di MySQL.</p>
   </div>
 </div>
 
-@if (! $smtpReady)
+@if (! $emailjsConfig['ready'])
   <div class="callout callout--info">
     <div>
-      <p class="callout__title">Konfigurasi Gmail SMTP di File <code>.env</code> Diperlukan untuk Kirim ke Kotak Masuk Asli</p>
-      <p class="callout__desc">Isi <code>MAIL_USERNAME</code> (alamat Gmail pengirim) dan <code>MAIL_PASSWORD</code> (16 huruf <em>App Password</em> dari Akun Google → Keamanan → Verifikasi 2 Langkah → Sandi Aplikasi) pada file <code>.env</code> agar email langsung masuk ke kotak masuk pasien. Bila dikosongkan, percobaan kirim akan otomatis tercatat berstatus <strong>Gagal</strong> sehingga fitur <strong>Kirim Ulang</strong> juga dapat diuji.</p>
+      <p class="callout__title">Lengkapi 3 ID EmailJS di File <code>.env</code> Agar Email Terkirim ke Kotak Masuk Pasien</p>
+      <p class="callout__desc">Isi <code>EMAILJS_PUBLIC_KEY</code>, <code>EMAILJS_SERVICE_ID</code>, dan <code>EMAILJS_TEMPLATE_ID</code> dari dashboard <a href="https://dashboard.emailjs.com/" target="_blank" rel="noopener"><strong>EmailJS</strong></a> ke file <code>.env</code> (template HTML siap salin tersedia di <code>docs/emailjs-template.html</code>). Bila belum diisi, percobaan kirim tetap tercatat berstatus <strong>Gagal</strong> agar dapat diuji ulang.</p>
     </div>
   </div>
 @endif
@@ -40,7 +41,7 @@
         </div>
       @endif
 
-      <form method="POST" action="{{ route('admin.reminder.store') }}">
+      <form id="reminder-form" method="POST" action="{{ route('admin.reminder.store') }}">
         @csrf
         <div class="form-grid form-grid--2col">
           <div class="form-field">
@@ -105,7 +106,7 @@
   <aside class="email-preview" aria-label="Pratinjau tampilan email slip resmi yang diterima pasien">
     <div class="email-preview__bar">
       <span>Pratinjau Email Slip Resmi (Invoice-Style)</span>
-      <span>Gmail SMTP · PULIH</span>
+      <span>EmailJS · PULIH</span>
     </div>
     <div class="email-preview__meta">
       <div><strong>Dari:</strong> {{ config('mail.from.name') }} &lt;{{ config('mail.from.address') }}&gt;</div>
@@ -186,7 +187,7 @@
             </td>
             <td class="cell-actions">
               @if ($rm->status_kirim === 'failed')
-                <form method="POST" action="{{ route('admin.reminder.retry', $rm) }}">
+                <form method="POST" action="{{ route('admin.reminder.retry', $rm) }}" data-emailjs-retry>
                   @csrf
                   <button type="submit" class="btn btn--sm btn--primary">Kirim Ulang</button>
                 </form>

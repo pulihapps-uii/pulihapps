@@ -34,4 +34,15 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', env('APP_URL', 'http://localhost:8000').'/admin/auth/google/callback'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | EmailJS — Pengiriman Email Pengingat Pasien (FR-05 / FR-06)
+    |--------------------------------------------------------------------------
+    */
+    'emailjs' => [
+        'public_key' => env('EMAILJS_PUBLIC_KEY'),
+        'service_id' => env('EMAILJS_SERVICE_ID'),
+        'template_id' => env('EMAILJS_TEMPLATE_ID'),
+    ],
+
 ];

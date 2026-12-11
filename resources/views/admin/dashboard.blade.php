@@ -4,6 +4,7 @@
 @section('topbar_label', 'Operasional Loket PTM')
 
 @section('content')
+<script id="emailjs-config" type="application/json">@json($emailjsConfig)</script>
 <div class="page-header">
   <div>
     <h1 class="page-header__title">Dashboard Administrasi</h1>
@@ -132,7 +133,7 @@
             </td>
             <td class="cell-actions">
               @if ($rm->status_kirim === 'failed')
-                <form method="POST" action="{{ route('admin.reminder.retry', $rm) }}">
+                <form method="POST" action="{{ route('admin.reminder.retry', $rm) }}" data-emailjs-retry>
                   @csrf
                   <button type="submit" class="btn btn--sm btn--primary">Kirim Ulang</button>
                 </form>

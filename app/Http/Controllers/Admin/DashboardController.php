@@ -49,6 +49,7 @@ class DashboardController extends Controller
             ],
             'upcomingSchedules' => $upcomingSchedules,
             'recentReminders' => $recentReminders,
+            'emailjsConfig' => ReminderController::emailjsConfig(),
         ]);
     }
 }
