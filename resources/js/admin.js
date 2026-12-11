@@ -97,6 +97,236 @@ async function sendViaEmailJsAndReport(endpointUrl, formData, submitButton, orig
     }
 }
 
+function enhanceAdminSelects() {
+    const selects = Array.from(document.querySelectorAll('select.form-select'));
+    if (selects.length === 0) return;
+
+    const chevronSvg =
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    const checkSvg =
+        '<svg class="cselect__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+
+    let activeClose = null;
+
+    selects.forEach((select) => {
+        if (select.dataset.cselectReady === '1') return;
+        select.dataset.cselectReady = '1';
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'cselect';
+        select.parentNode.insertBefore(wrapper, select);
+        wrapper.appendChild(select);
+        select.classList.add('cselect__native');
+        select.setAttribute('tabindex', '-1');
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'cselect__trigger';
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+
+        const ariaLabel = select.getAttribute('aria-label');
+        if (ariaLabel) trigger.setAttribute('aria-label', ariaLabel);
+
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'cselect__label';
+
+        const chevronSpan = document.createElement('span');
+        chevronSpan.className = 'cselect__chevron';
+        chevronSpan.innerHTML = chevronSvg;
+
+        trigger.appendChild(labelSpan);
+        trigger.appendChild(chevronSpan);
+        wrapper.appendChild(trigger);
+
+        const menu = document.createElement('div');
+        menu.className = 'cselect__menu';
+        menu.setAttribute('role', 'listbox');
+        menu.hidden = true;
+        document.body.appendChild(menu);
+
+        let isOpen = false;
+
+        const updateLabel = () => {
+            const selectedOpt = select.options[select.selectedIndex] || select.options[0];
+            const text = selectedOpt ? selectedOpt.textContent.trim() : '';
+            labelSpan.textContent = text;
+            labelSpan.classList.toggle('is-placeholder', !select.value);
+            trigger.disabled = select.disabled;
+        };
+
+        const renderOptions = () => {
+            menu.innerHTML = '';
+            Array.from(select.options).forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'cselect__option';
+                btn.setAttribute('role', 'option');
+                btn.disabled = opt.disabled;
+
+                const isSelected = opt.value === select.value;
+                if (isSelected) {
+                    btn.classList.add('is-selected');
+                    btn.setAttribute('aria-selected', 'true');
+                } else {
+                    btn.setAttribute('aria-selected', 'false');
+                }
+
+                const textNode = document.createElement('span');
+                textNode.textContent = opt.textContent.trim();
+                btn.appendChild(textNode);
+
+                if (isSelected) {
+                    btn.insertAdjacentHTML('beforeend', checkSvg);
+                }
+
+                btn.addEventListener('click', () => {
+                    if (opt.disabled) return;
+                    const changed = select.value !== opt.value;
+                    select.value = opt.value;
+                    updateLabel();
+                    closeMenu();
+                    trigger.focus();
+                    if (changed) {
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                });
+
+                menu.appendChild(btn);
+            });
+        };
+
+        const positionMenu = () => {
+            const rect = trigger.getBoundingClientRect();
+            const gap = 6;
+            const viewportPad = 10;
+            const maxW = window.innerWidth - viewportPad * 2;
+            const width = Math.min(Math.max(rect.width, 180), maxW);
+            const left = Math.max(viewportPad, Math.min(rect.left, window.innerWidth - width - viewportPad));
+
+            const spaceBelow = window.innerHeight - rect.bottom - viewportPad;
+            const spaceAbove = rect.top - viewportPad;
+            const openAbove = spaceBelow < 180 && spaceAbove > spaceBelow;
+
+            menu.style.width = `${width}px`;
+            menu.style.left = `${left}px`;
+
+            if (openAbove) {
+                const maxH = Math.max(120, Math.min(280, spaceAbove - gap));
+                menu.style.maxHeight = `${maxH}px`;
+                menu.style.top = 'auto';
+                menu.style.bottom = `${window.innerHeight - rect.top + gap}px`;
+            } else {
+                const maxH = Math.max(120, Math.min(280, spaceBelow - gap));
+                menu.style.maxHeight = `${maxH}px`;
+                menu.style.bottom = 'auto';
+                menu.style.top = `${rect.bottom + gap}px`;
+            }
+        };
+
+        const closeMenu = () => {
+            if (!isOpen) return;
+            isOpen = false;
+            menu.hidden = true;
+            wrapper.classList.remove('is-open');
+            trigger.setAttribute('aria-expanded', 'false');
+            if (activeClose === closeMenu) activeClose = null;
+        };
+
+        const openMenu = () => {
+            if (select.disabled) return;
+            if (activeClose && activeClose !== closeMenu) activeClose();
+            renderOptions();
+            isOpen = true;
+            menu.hidden = false;
+            wrapper.classList.add('is-open');
+            trigger.setAttribute('aria-expanded', 'true');
+            positionMenu();
+            activeClose = closeMenu;
+
+            const selectedBtn = menu.querySelector('.cselect__option.is-selected');
+            if (selectedBtn) {
+                selectedBtn.scrollIntoView({ block: 'nearest' });
+            }
+        };
+
+        trigger.addEventListener('click', () => {
+            if (isOpen) closeMenu();
+            else openMenu();
+        });
+
+        trigger.addEventListener('keydown', (ev) => {
+            if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp' || ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                if (!isOpen) openMenu();
+                const focusTarget = menu.querySelector('.cselect__option.is-selected') || menu.querySelector('.cselect__option:not(:disabled)');
+                focusTarget?.focus();
+            }
+        });
+
+        menu.addEventListener('keydown', (ev) => {
+            const opts = Array.from(menu.querySelectorAll('.cselect__option:not(:disabled)'));
+            const idx = opts.indexOf(document.activeElement);
+            if (ev.key === 'ArrowDown') {
+                ev.preventDefault();
+                opts[(idx + 1) % opts.length]?.focus();
+            } else if (ev.key === 'ArrowUp') {
+                ev.preventDefault();
+                opts[(idx - 1 + opts.length) % opts.length]?.focus();
+            } else if (ev.key === 'Escape') {
+                ev.preventDefault();
+                closeMenu();
+                trigger.focus();
+            } else if (ev.key === 'Tab') {
+                closeMenu();
+            }
+        });
+
+        // Hubungkan klik pada <label for="id"> ke tombol custom dropdown
+        if (select.id) {
+            const linkedLabel = document.querySelector(`label[for="${CSS.escape(select.id)}"]`);
+            linkedLabel?.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                trigger.focus();
+                openMenu();
+            });
+        }
+
+        // Sinkronisasi otomatis jika opsi atau nilai diubah oleh JS (mis. #rem-schedule)
+        select.addEventListener('change', updateLabel);
+        select.addEventListener('cselect:sync', updateLabel);
+
+        const observer = new MutationObserver(() => {
+            updateLabel();
+            if (isOpen) renderOptions();
+        });
+        observer.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+
+        document.addEventListener('click', (ev) => {
+            if (!isOpen) return;
+            if (!wrapper.contains(ev.target) && !menu.contains(ev.target)) {
+                closeMenu();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (isOpen) positionMenu();
+        });
+
+        window.addEventListener(
+            'scroll',
+            (ev) => {
+                if (!isOpen) return;
+                if (menu.contains(ev.target)) return;
+                closeMenu();
+            },
+            true
+        );
+
+        updateLabel();
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     // 0. Sidebar Fleksibel (Anti-Flicker via html.sidebar-collapsed + Drawer Kanan Mobile)
     const htmlEl = document.documentElement;
@@ -302,6 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else if (noSchedHint) {
                     noSchedHint.hidden = true;
                 }
+                selSchedule.dispatchEvent(new Event('cselect:sync'));
             }
 
             if (fillTemplate && patient) {
@@ -341,4 +572,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     }
+
+    // 6. Tingkatkan semua <select class="form-select"> menjadi dropdown kustom responsif
+    enhanceAdminSelects();
 });
