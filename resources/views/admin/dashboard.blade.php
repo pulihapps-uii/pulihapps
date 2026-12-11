@@ -47,16 +47,16 @@
   <section class="callout callout--warn" role="region" aria-label="Permintaan jadwalkan ulang pasien">
     <div style="width:100%;">
       <p class="callout__title">{{ $rescheduleRequests->count() }} Pasien Mengabarkan Berhalangan Hadir — Perlu Dijadwalkan Ulang</p>
-      <div style="display:grid;gap:0.6rem;margin-top:0.65rem;">
+      <div class="reschedule-list">
         @foreach ($rescheduleRequests as $req)
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.65rem 0.85rem;background:#FFFFFF;border:1px solid #ECCB78;border-radius:8px;">
+          <div class="reschedule-item">
             <div>
               <strong>{{ $req->patient->nama_lengkap }}</strong> · Jadwal semula: <span class="tabular">{{ $req->tanggalLengkap(true) }} ({{ $req->waktuWib() }})</span>
               @if ($req->alasan_tidak_hadir)
                 <div class="cell-sub" style="color:#5A3C00;">Alasan pasien: "{{ $req->alasan_tidak_hadir }}"</div>
               @endif
             </div>
-            <a href="{{ route('admin.jadwal.index', ['reschedule' => $req->id]) }}" class="btn btn--sm btn--primary">Jadwalkan Ulang</a>
+            <a href="{{ route('admin.jadwal.index', ['reschedule' => $req->id]) }}" class="btn btn--sm btn--primary reschedule-item__btn">Jadwalkan Ulang</a>
           </div>
         @endforeach
       </div>
