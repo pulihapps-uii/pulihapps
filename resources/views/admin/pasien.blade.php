@@ -139,7 +139,7 @@
           <th>Nama Lengkap &amp; Tgl Lahir</th>
           <th>NIK</th>
           <th>Email &amp; No. HP</th>
-          <th>Status Akun</th>
+          <th class="col-center">Status Akun</th>
           <th>Alamat &amp; Catatan</th>
           <th>Aksi</th>
         </tr>
@@ -157,13 +157,15 @@
               <div class="cell-primary">{{ $p->email }}</div>
               <div class="cell-sub tabular">{{ $p->no_hp }}</div>
             </td>
-            <td>
-              @if ($isActive)
-                <span class="badge badge--done">Aktif (Auto)</span>
-              @else
-                <span class="badge badge--cancelled">Nonaktif</span>
-              @endif
-              <div class="cell-sub tabular">Jadwal aktif: {{ $p->scheduled_count }}</div>
+            <td class="col-center">
+              <div class="status-stack">
+                @if ($isActive)
+                  <span class="badge badge--done">Aktif (Auto)</span>
+                @else
+                  <span class="badge badge--cancelled">Nonaktif</span>
+                @endif
+                <div class="cell-sub tabular">Jadwal aktif: {{ $p->scheduled_count }}</div>
+              </div>
             </td>
             <td>
               <div class="cell-sub">{{ $p->alamat }}</div>
@@ -172,14 +174,16 @@
               @endif
             </td>
             <td class="cell-actions">
-              <a href="{{ route('admin.jadwal.index', ['pasien' => $p->id]) }}" class="btn btn--sm btn--primary">+ Jadwal</a>
-              <a href="{{ route('admin.reminder.index', ['pasien' => $p->id]) }}" class="btn btn--sm btn--outline">Email</a>
-              <a href="{{ route('admin.pasien.index', ['edit' => $p->id]) }}" class="btn btn--sm btn--outline">Ubah</a>
-              <form method="POST" action="{{ route('admin.pasien.toggle', $p) }}">
-                @csrf
-                @method('PATCH')
-                <button type="submit" class="btn btn--sm btn--ghost">{{ $isActive ? 'Nonaktifkan' : 'Aktifkan' }}</button>
-              </form>
+              <div class="cell-actions__group">
+                <a href="{{ route('admin.jadwal.index', ['pasien' => $p->id]) }}" class="btn btn--sm btn--primary">+ Jadwal</a>
+                <a href="{{ route('admin.reminder.index', ['pasien' => $p->id]) }}" class="btn btn--sm btn--outline">Email</a>
+                <a href="{{ route('admin.pasien.index', ['edit' => $p->id]) }}" class="btn btn--sm btn--outline">Ubah</a>
+                <form method="POST" action="{{ route('admin.pasien.toggle', $p) }}">
+                  @csrf
+                  @method('PATCH')
+                  <button type="submit" class="btn btn--sm {{ $isActive ? 'btn--danger-outline' : 'btn--success-soft' }}">{{ $isActive ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                </form>
+              </div>
             </td>
           </tr>
         @empty

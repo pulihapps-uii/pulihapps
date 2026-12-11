@@ -162,7 +162,7 @@
           <th>Pasien &amp; Email Tujuan</th>
           <th>Subjek &amp; No. Ref</th>
           <th>Petugas Pengirim</th>
-          <th>Status</th>
+          <th class="col-center">Status</th>
           <th>Aksi</th>
         </tr>
       </thead>
@@ -179,7 +179,7 @@
               <div class="cell-sub tabular">{{ $rm->kodeReferensi() }}</div>
             </td>
             <td>{{ $rm->admin->nama }}</td>
-            <td>
+            <td class="col-center">
               @if ($rm->status_kirim === 'sent')
                 <span class="badge badge--done">Terkirim</span>
               @elseif ($rm->status_kirim === 'failed')
@@ -189,13 +189,15 @@
               @endif
             </td>
             <td class="cell-actions">
-              @if ($rm->status_kirim === 'failed')
-                <form method="POST" action="{{ route('admin.reminder.retry', $rm) }}" data-emailjs-retry>
-                  @csrf
-                  <button type="submit" class="btn btn--sm btn--primary">Kirim Ulang</button>
-                </form>
-              @endif
-              <a href="{{ route('admin.reminder.preview', $rm) }}" target="_blank" rel="noopener" class="btn btn--sm btn--outline">Lihat Slip Email</a>
+              <div class="cell-actions__group">
+                @if ($rm->status_kirim === 'failed')
+                  <form method="POST" action="{{ route('admin.reminder.retry', $rm) }}" data-emailjs-retry>
+                    @csrf
+                    <button type="submit" class="btn btn--sm btn--primary">Kirim Ulang</button>
+                  </form>
+                @endif
+                <a href="{{ route('admin.reminder.preview', $rm) }}" target="_blank" rel="noopener" class="btn btn--sm btn--outline">Lihat Slip Email</a>
+              </div>
             </td>
           </tr>
         @empty

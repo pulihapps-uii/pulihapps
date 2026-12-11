@@ -98,22 +98,18 @@ async function sendViaEmailJsAndReport(endpointUrl, formData, submitButton, orig
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    // 0. Sidebar Fleksibel (Collapse/Expand Desktop + Drawer Mobile)
+    // 0. Sidebar Fleksibel (Anti-Flicker via html.sidebar-collapsed + Drawer Kanan Mobile)
+    const htmlEl = document.documentElement;
     const shell = document.getElementById('admin-shell');
     const sidebarToggle = document.getElementById('btn-sidebar-toggle');
     const mobileMenuBtn = document.getElementById('btn-mobile-sidebar');
+    const mobileCloseBtn = document.getElementById('btn-mobile-close');
     const backdrop = document.getElementById('sidebar-backdrop');
     const SIDEBAR_KEY = 'pulih_admin_sidebar_collapsed';
 
     if (shell) {
-        try {
-            if (window.localStorage.getItem(SIDEBAR_KEY) === '1') {
-                shell.classList.add('is-collapsed');
-                sidebarToggle?.setAttribute('aria-expanded', 'false');
-            }
-        } catch {
-            // abaikan
-        }
+        const isInitiallyCollapsed = htmlEl.classList.contains('sidebar-collapsed');
+        sidebarToggle?.setAttribute('aria-expanded', isInitiallyCollapsed ? 'false' : 'true');
 
         const closeMobileDrawer = () => {
             shell.classList.remove('is-mobile-open');
@@ -126,13 +122,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 closeMobileDrawer();
                 return;
             }
-            const collapsed = shell.classList.toggle('is-collapsed');
+            htmlEl.classList.add('sidebar-animating');
+            const collapsed = htmlEl.classList.toggle('sidebar-collapsed');
             sidebarToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
             try {
                 window.localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0');
             } catch {
                 // abaikan
             }
+            window.setTimeout(() => htmlEl.classList.remove('sidebar-animating'), 240);
         });
 
         mobileMenuBtn?.addEventListener('click', () => {
@@ -141,6 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
             mobileMenuBtn.setAttribute('aria-expanded', opened ? 'true' : 'false');
         });
 
+        mobileCloseBtn?.addEventListener('click', closeMobileDrawer);
         backdrop?.addEventListener('click', closeMobileDrawer);
         window.addEventListener('keydown', (ev) => {
             if (ev.key === 'Escape') closeMobileDrawer();

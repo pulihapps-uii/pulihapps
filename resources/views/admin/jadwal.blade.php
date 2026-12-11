@@ -195,7 +195,7 @@
           <th>Pasien</th>
           <th>Tanggal &amp; Jam</th>
           <th>Poli / Layanan</th>
-          <th>Status &amp; Konfirmasi</th>
+          <th class="col-center">Status &amp; Konfirmasi</th>
           <th>Catatan Singkat</th>
           <th>Aksi</th>
         </tr>
@@ -212,40 +212,44 @@
               <div class="cell-sub">Pukul {{ $sc->waktuWib() }}</div>
             </td>
             <td>{{ $sc->poli_layanan }}</td>
-            <td>
-              @if ($sc->status === 'scheduled')
-                @if ($sc->konfirmasi_pasien === 'tidak_hadir')
-                  <span class="badge badge--warn">Berhalangan Hadir</span>
-                  @if ($sc->alasan_tidak_hadir)
-                    <div class="cell-error">Alasan: {{ $sc->alasan_tidak_hadir }}</div>
+            <td class="col-center">
+              <div class="status-stack">
+                @if ($sc->status === 'scheduled')
+                  @if ($sc->konfirmasi_pasien === 'tidak_hadir')
+                    <span class="badge badge--warn">Berhalangan Hadir</span>
+                    @if ($sc->alasan_tidak_hadir)
+                      <div class="cell-error">Alasan: {{ $sc->alasan_tidak_hadir }}</div>
+                    @endif
+                  @elseif ($sc->konfirmasi_pasien === 'hadir')
+                    <span class="badge badge--done">Pasien Bisa Hadir</span>
+                  @else
+                    <span class="badge badge--scheduled">Jadwal Mendatang</span>
+                    <div class="cell-sub">Belum konfirmasi</div>
                   @endif
-                @elseif ($sc->konfirmasi_pasien === 'hadir')
-                  <span class="badge badge--done">Pasien Bisa Hadir</span>
+                @elseif ($sc->status === 'completed')
+                  <span class="badge badge--done">Selesai (Riwayat)</span>
                 @else
-                  <span class="badge badge--scheduled">Jadwal Mendatang</span>
-                  <div class="cell-sub">Belum konfirmasi</div>
+                  <span class="badge badge--cancelled">Dibatalkan</span>
                 @endif
-              @elseif ($sc->status === 'completed')
-                <span class="badge badge--done">Selesai (Riwayat)</span>
-              @else
-                <span class="badge badge--cancelled">Dibatalkan</span>
-              @endif
+              </div>
             </td>
             <td><div class="cell-sub">{{ $sc->catatan ?: '-' }}</div></td>
             <td class="cell-actions">
-              @if ($sc->status === 'scheduled')
-                @if ($sc->konfirmasi_pasien === 'tidak_hadir')
-                  <a href="{{ route('admin.jadwal.index', ['reschedule' => $sc->id]) }}" class="btn btn--sm btn--primary">Jadwalkan Ulang</a>
-                @else
-                  <form method="POST" action="{{ route('admin.jadwal.complete', $sc) }}">
-                    @csrf
-                    @method('PATCH')
-                    <button type="submit" class="btn btn--sm btn--success-soft">Tandai Selesai</button>
-                  </form>
+              <div class="cell-actions__group">
+                @if ($sc->status === 'scheduled')
+                  @if ($sc->konfirmasi_pasien === 'tidak_hadir')
+                    <a href="{{ route('admin.jadwal.index', ['reschedule' => $sc->id]) }}" class="btn btn--sm btn--primary">Jadwalkan Ulang</a>
+                  @else
+                    <form method="POST" action="{{ route('admin.jadwal.complete', $sc) }}">
+                      @csrf
+                      @method('PATCH')
+                      <button type="submit" class="btn btn--sm btn--success-soft">Tandai Selesai</button>
+                    </form>
+                  @endif
+                  <a href="{{ route('admin.reminder.index', ['pasien' => $sc->id_pasien, 'jadwal' => $sc->id]) }}" class="btn btn--sm btn--outline">Reminder</a>
                 @endif
-                <a href="{{ route('admin.reminder.index', ['pasien' => $sc->id_pasien, 'jadwal' => $sc->id]) }}" class="btn btn--sm btn--outline">Reminder</a>
-              @endif
-              <a href="{{ route('admin.jadwal.index', ['edit' => $sc->id]) }}" class="btn btn--sm btn--outline">Ubah</a>
+                <a href="{{ route('admin.jadwal.index', ['edit' => $sc->id]) }}" class="btn btn--sm btn--outline">Ubah</a>
+              </div>
             </td>
           </tr>
         @empty

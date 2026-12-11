@@ -79,7 +79,7 @@
           <th>Pasien &amp; Email</th>
           <th>Tanggal &amp; Waktu</th>
           <th>Poli / Layanan</th>
-          <th>Status</th>
+          <th class="col-center">Status</th>
           <th>Tindakan Cepat</th>
         </tr>
       </thead>
@@ -95,29 +95,33 @@
               <div class="cell-sub">Pukul {{ $sc->waktuWib() }}</div>
             </td>
             <td>{{ $sc->poli_layanan }}</td>
-            <td>
-              @if ($sc->konfirmasi_pasien === 'tidak_hadir')
-                <span class="badge badge--warn">Berhalangan Hadir</span>
-                @if ($sc->alasan_tidak_hadir)
-                  <div class="cell-sub">{{ $sc->alasan_tidak_hadir }}</div>
+            <td class="col-center">
+              <div class="status-stack">
+                @if ($sc->konfirmasi_pasien === 'tidak_hadir')
+                  <span class="badge badge--warn">Berhalangan Hadir</span>
+                  @if ($sc->alasan_tidak_hadir)
+                    <div class="cell-sub">{{ $sc->alasan_tidak_hadir }}</div>
+                  @endif
+                @elseif ($sc->konfirmasi_pasien === 'hadir')
+                  <span class="badge badge--done">Pasien Hadir</span>
+                @else
+                  <span class="badge badge--scheduled">Terjadwal</span>
                 @endif
-              @elseif ($sc->konfirmasi_pasien === 'hadir')
-                <span class="badge badge--done">Pasien Hadir</span>
-              @else
-                <span class="badge badge--scheduled">Terjadwal</span>
-              @endif
+              </div>
             </td>
             <td class="cell-actions">
-              @if ($sc->konfirmasi_pasien === 'tidak_hadir')
-                <a href="{{ route('admin.jadwal.index', ['reschedule' => $sc->id]) }}" class="btn btn--sm btn--primary">Jadwalkan Ulang</a>
-              @else
-                <a href="{{ route('admin.reminder.index', ['pasien' => $sc->id_pasien, 'jadwal' => $sc->id]) }}" class="btn btn--sm btn--outline">Kirim Email</a>
-                <form method="POST" action="{{ route('admin.jadwal.complete', $sc) }}">
-                  @csrf
-                  @method('PATCH')
-                  <button type="submit" class="btn btn--sm btn--success-soft">Tandai Selesai</button>
-                </form>
-              @endif
+              <div class="cell-actions__group">
+                @if ($sc->konfirmasi_pasien === 'tidak_hadir')
+                  <a href="{{ route('admin.jadwal.index', ['reschedule' => $sc->id]) }}" class="btn btn--sm btn--primary">Jadwalkan Ulang</a>
+                @else
+                  <a href="{{ route('admin.reminder.index', ['pasien' => $sc->id_pasien, 'jadwal' => $sc->id]) }}" class="btn btn--sm btn--outline">Kirim Email</a>
+                  <form method="POST" action="{{ route('admin.jadwal.complete', $sc) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn btn--sm btn--success-soft">Tandai Selesai</button>
+                  </form>
+                @endif
+              </div>
             </td>
           </tr>
         @empty
@@ -145,7 +149,7 @@
           <th>Pasien &amp; Tujuan</th>
           <th>Subjek Pengingat</th>
           <th>Waktu Kirim</th>
-          <th>Status</th>
+          <th class="col-center">Status</th>
           <th>Aksi</th>
         </tr>
       </thead>
@@ -158,7 +162,7 @@
             </td>
             <td>{{ $rm->subjek }}</td>
             <td class="tabular">{{ ($rm->dikirim_pada ?? $rm->created_at)?->locale('id')->translatedFormat('j M Y · H.i') }} WIB</td>
-            <td>
+            <td class="col-center">
               @if ($rm->status_kirim === 'sent')
                 <span class="badge badge--done">Terkirim</span>
               @elseif ($rm->status_kirim === 'failed')
@@ -168,13 +172,15 @@
               @endif
             </td>
             <td class="cell-actions">
-              @if ($rm->status_kirim === 'failed')
-                <form method="POST" action="{{ route('admin.reminder.retry', $rm) }}" data-emailjs-retry>
-                  @csrf
-                  <button type="submit" class="btn btn--sm btn--primary">Kirim Ulang</button>
-                </form>
-              @endif
-              <a href="{{ route('admin.reminder.preview', $rm) }}" target="_blank" rel="noopener" class="btn btn--sm btn--outline">Lihat Slip</a>
+              <div class="cell-actions__group">
+                @if ($rm->status_kirim === 'failed')
+                  <form method="POST" action="{{ route('admin.reminder.retry', $rm) }}" data-emailjs-retry>
+                    @csrf
+                    <button type="submit" class="btn btn--sm btn--primary">Kirim Ulang</button>
+                  </form>
+                @endif
+                <a href="{{ route('admin.reminder.preview', $rm) }}" target="_blank" rel="noopener" class="btn btn--sm btn--outline">Lihat Slip</a>
+              </div>
             </td>
           </tr>
         @empty
